@@ -1,13 +1,18 @@
-# music-catalog-toolkit
+# Music Catalog Toolkit
+
+**Open-source music metadata validator for artists, record labels and distributors.**
+
+[Try the browser preview](https://neurokai.github.io/music-catalog-toolkit/) · [Latest releases](https://github.com/NeuroKai/music-catalog-toolkit/releases) · [CI results](https://github.com/NeuroKai/music-catalog-toolkit/actions) · [Report an issue](https://github.com/NeuroKai/music-catalog-toolkit/issues)
+
+No account is needed for the browser preview. Start with the included synthetic example. For quoted CSV fields or complete catalog checks, use the Python CLI.
 
 Open, dependency-free tools for independent artists, labels and distributors
 who work with music catalogs every day and keep hitting the same metadata
 problems: invalid ISRCs, duplicated UPCs, broken royalty splits and catalog
 spreadsheets that get rejected by distributors.
 
-Built and maintained by [NeuroKai](https://github.com/NeuroKai), a public lab
-for AI x music infrastructure, from real digital distribution operations:
-catalog migration, takedowns, duplicate detection and metadata quality.
+Built and maintained by [NeuroKai](https://github.com/NeuroKai), an independent open-source project focused on music infrastructure,
+including catalog migration, duplicate detection and metadata quality.
 
 ## Tools
 
@@ -22,11 +27,10 @@ catalog migration, takedowns, duplicate detection and metadata quality.
 
 ## Why this exists
 
-Music is one of the largest creative industries, yet almost no open tooling
-exists for its metadata and royalty layers. A single duplicated UPC can block
-a catalog migration; a wrong ISRC can send royalties to the wrong recording.
-These small, boring, correct tools are the infrastructure independent music
-actually needs.
+Catalog migrations and delivery workflows need reproducible metadata checks.
+Tracks on a single release legitimately share a UPC, and recordings can reuse
+an ISRC across releases. This toolkit helps flag issues for review; it does
+not confirm identifier ownership, assignment or acceptance by a distributor.
 
 ## Usage
 
@@ -48,6 +52,10 @@ music-catalog-check examples/catalog-demo.csv --format csv
 Exit codes: 0 for no errors (review notes may remain), 1 for errors, 2 for invalid CLI usage or unreadable input. Include a complete `release_id` column to distinguish separate releases with identical titles. Format checks do not prove identifier assignment or ownership. The browser demo is a limited preview; use the Python CLI for quoted CSV and full catalog checks. Royalty splits must total exactly 100 percent; amounts are nonnegative integer cents.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for reproducible bug reports using synthetic data.
+
+## Help validate the toolkit
+
+Run the [synthetic catalog example](examples/catalog-demo.csv) using the CLI. If the results differ from your expectations, open an issue describing the input, expected output, actual output and version. Do not upload real catalog data or confidential identifiers. Independent testing and reproducible reports are welcome.
 
 ## License
 
