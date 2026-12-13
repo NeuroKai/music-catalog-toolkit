@@ -37,6 +37,18 @@ python3 -m doctest isrc.py upc.py royalty.py -v
 
 No dependencies. Python 3.9+.
 
+## Install from source and generate reports
+
+```bash
+python -m pip install .
+music-catalog-check examples/catalog-demo.csv --format json
+music-catalog-check examples/catalog-demo.csv --format csv
+```
+
+Exit codes: 0 for no errors (review notes may remain), 1 for errors, 2 for invalid CLI usage or unreadable input. Include a complete `release_id` column to distinguish separate releases with identical titles. Format checks do not prove identifier assignment or ownership. The browser demo is a limited preview; use the Python CLI for quoted CSV and full catalog checks. Royalty splits must total exactly 100 percent; amounts are nonnegative integer cents.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for reproducible bug reports using synthetic data.
+
 ## License
 
 MIT
