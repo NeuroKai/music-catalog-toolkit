@@ -17,6 +17,9 @@ classifiers = [
   "Topic :: Multimedia :: Sound/Audio",
 ]
 
+[project.scripts]
+music-catalog-check = "catalog_check:main"
+
 [project.urls]
 Homepage = "https://github.com/NeuroKai/music-catalog-toolkit"
 
