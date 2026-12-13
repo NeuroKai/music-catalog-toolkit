@@ -35,7 +35,7 @@ class TestRoyaltySplit(unittest.TestCase):
 
 
 class TestCatalogCheck(unittest.TestCase):
-    def test_duplicated_upc_is_flagged(self):
+    def test_repeated_upc_without_release_column_is_review(self):
         with tempfile.NamedTemporaryFile("w", suffix=".csv", delete=False, newline="") as f:
             writer = csv.writer(f)
             writer.writerow(["title", "isrc", "upc"])
@@ -46,7 +46,57 @@ class TestCatalogCheck(unittest.TestCase):
             problems = check(path)
         finally:
             os.unlink(path)
-        self.assertTrue(any("duplicated UPC" in p for p in problems))
+        self.assertTrue(any(s == "review" and "036000291452" in m
+                            for s, m in problems))
+
+
+
+class TestCatalogContext(unittest.TestCase):
+    def _check(self, text):
+        import tempfile, os, sys
+        sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
+        from catalog_check import check
+        with tempfile.NamedTemporaryFile(
+            "w", suffix=".csv", delete=False, encoding="utf-8"
+        ) as f:
+            f.write(text)
+            path = f.name
+        try:
+            return check(path)
+        finally:
+            os.unlink(path)
+
+    def test_tracks_sharing_release_upc_are_not_flagged(self):
+        findings = self._check(
+            "title,release,isrc,upc\n"
+            "A,Album,USRC12600001,036000291452\n"
+            "B,Album,USRC12600002,036000291452\n"
+        )
+        self.assertEqual(findings, [])
+
+    def test_upc_across_releases_is_error(self):
+        findings = self._check(
+            "title,release,isrc,upc\n"
+            "A,Album One,USRC12600001,036000291452\n"
+            "B,Album Two,USRC12600002,036000291452\n"
+        )
+        self.assertTrue(any(s == "error" and "different releases" in m
+                            for s, m in findings))
+
+    def test_repeated_isrc_is_review_not_error(self):
+        findings = self._check(
+            "title,release,isrc,upc\n"
+            "A,Album,USRC12600001,036000291452\n"
+            "A (Live),Live Album,USRC12600001,5901234123457\n"
+        )
+        self.assertEqual([s for s, _ in findings], ["review"])
+
+    def test_semicolon_delimiter_and_aliases(self):
+        findings = self._check(
+            "track;album;isrc;barcode\n"
+            "A;Album;USRC12600001;036000291452\n"
+        )
+        self.assertEqual(findings, [])
 
 
 if __name__ == "__main__":
