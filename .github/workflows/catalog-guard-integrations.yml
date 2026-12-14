@@ -1,0 +1,20 @@
+name: catalog guard integrations
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  mcp-and-benchmark:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r skills/music-catalog-guard/requirements-mcp.txt
+      - run: python skills/music-catalog-guard/scripts/test_mcp.py
+      - run: |
+          python skills/music-catalog-guard/scripts/benchmark.py --size 1000
+          python skills/music-catalog-guard/scripts/benchmark.py --size 10000
