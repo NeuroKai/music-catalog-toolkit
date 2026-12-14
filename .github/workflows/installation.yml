@@ -1,0 +1,30 @@
+name: installation
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.9", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m unittest discover -s tests -v
+      - run: python -m pip wheel --no-deps --wheel-dir dist .
+      - name: Install wheel in a clean environment
+        run: |
+          python -m venv "$RUNNER_TEMP/neurokai-env"
+          "$RUNNER_TEMP/neurokai-env/bin/python" -m pip install --no-deps dist/*.whl
+          echo "$RUNNER_TEMP/neurokai-env/bin" >> "$GITHUB_PATH"
+      - name: Installed CLI smoke test
+        shell: bash
+        run: |
+          set -o pipefail
+          set +e
+          music-catalog-check examples/catalog-demo.csv --format json; code=$?; test "$code" -le 1
