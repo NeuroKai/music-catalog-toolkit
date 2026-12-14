@@ -1,3 +1,5 @@
+<p align="center"><a href="https://github.com/NeuroKai"><img src="https://raw.githubusercontent.com/NeuroKai/NeuroKai/main/brand/social-catalog-toolkit.svg" alt="Music Catalog Toolkit | NeuroKai" width="100%"></a></p>
+
 # Music Catalog Toolkit
 
 **Open-source music metadata validator for artists, record labels and distributors.**
