@@ -60,3 +60,10 @@ Run the [synthetic catalog example](examples/catalog-demo.csv) using the CLI. If
 ## License
 
 MIT
+
+## Agent Skills
+
+Install by copying the complete skill directory into `~/.agents/skills/` (Codex) or `~/.claude/skills/` (Claude Code), after reviewing it. Start a new agent session.
+
+- [Music Catalog Toolkit](skills/music-catalog-toolkit/SKILL.md): deterministic catalog checks and identifiers.
+- [Music Catalog Guard](skills/music-catalog-guard/SKILL.md): compare migration snapshots and produce evidence reports (experimental).
