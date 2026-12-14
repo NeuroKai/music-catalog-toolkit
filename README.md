@@ -4,7 +4,7 @@
 
 [Try the browser preview](https://neurokai.github.io/music-catalog-toolkit/) · [Latest releases](https://github.com/NeuroKai/music-catalog-toolkit/releases) · [CI results](https://github.com/NeuroKai/music-catalog-toolkit/actions) · [Report an issue](https://github.com/NeuroKai/music-catalog-toolkit/issues)
 
-No account is needed for the browser preview. Start with the included synthetic example. For quoted CSV fields or complete catalog checks, use the Python CLI.
+No account is needed for the browser preview. Start with the included synthetic example. The browser preview supports quoted fields and common delimiters; use the Python CLI for reproducible full catalog checks.
 
 Open, dependency-free tools for independent artists, labels and distributors
 who work with music catalogs every day and keep hitting the same metadata
@@ -49,7 +49,7 @@ music-catalog-check examples/catalog-demo.csv --format json
 music-catalog-check examples/catalog-demo.csv --format csv
 ```
 
-Exit codes: 0 for no errors (review notes may remain), 1 for errors, 2 for invalid CLI usage or unreadable input. Include a complete `release_id` column to distinguish separate releases with identical titles. Format checks do not prove identifier assignment or ownership. The browser demo is a limited preview; use the Python CLI for quoted CSV and full catalog checks. Royalty splits must total exactly 100 percent; amounts are nonnegative integer cents.
+Exit codes: 0 for no errors (review notes may remain), 1 for errors, 2 for invalid CLI usage or unreadable input. Include a complete `release_id` column to distinguish separate releases with identical titles. Format checks do not prove identifier assignment or ownership. The browser demo is a limited preview; use the Python CLI for full catalog checks. Royalty splits must total exactly 100 percent; amounts are nonnegative integer cents.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for reproducible bug reports using synthetic data.
 
