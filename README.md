@@ -43,10 +43,17 @@ python3 -m doctest isrc.py upc.py royalty.py -v
 
 No dependencies. Python 3.9+.
 
-## Install from source and generate reports
+## Install
 
 ```bash
-python -m pip install .
+pip install music-catalog-toolkit
+```
+
+Also on [PyPI](https://pypi.org/project/music-catalog-toolkit/). From source: `python -m pip install .`
+
+## Generate reports
+
+```bash
 music-catalog-check examples/catalog-demo.csv --format json
 music-catalog-check examples/catalog-demo.csv --format csv
 ```
