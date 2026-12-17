@@ -16,7 +16,9 @@ release/album, isrc, upc/ean/barcode. Comma, semicolon and tab
 delimiters are detected. Exit code 1 only when errors are found.
 """
 
+import argparse
 import csv
+import json
 import sys
 from collections import defaultdict
 
@@ -26,6 +28,7 @@ from upc import is_valid_ean13, is_valid_upc
 ALIASES = {
     "title": ("title", "track", "track title", "song"),
     "release": ("release", "album", "release title", "product"),
+    "release_id": ("release_id", "release id", "product_id", "product id"),
     "isrc": ("isrc",),
     "upc": ("upc", "ean", "barcode", "upc/ean"),
 }
@@ -60,16 +63,26 @@ def check(path):
         key = cols.get(name)
         return (row.get(key) or "").strip() if key else ""
 
+    missing = [key for key in ("isrc", "upc") if key not in cols]
+    if missing:
+        return [("error", "Missing required columns: " + ", ".join(missing))]
+    if not rows:
+        return [("error", "Catalog contains no data rows")]
+
     findings = []
     upc_releases = defaultdict(set)
     upc_rows = defaultdict(int)
+    upc_unidentified = defaultdict(int)
     isrc_titles = defaultdict(list)
     for r in rows:
         upc, isrc = col(r, "upc"), col(r, "isrc")
         if upc:
             upc_rows[upc] += 1
-            if col(r, "release"):
-                upc_releases[upc].add(col(r, "release"))
+            identity = col(r, "release_id") if "release_id" in cols else col(r, "release")
+            if identity:
+                upc_releases[upc].add(identity)
+            else:
+                upc_unidentified[upc] += 1
         if isrc and is_valid_isrc(isrc):
             isrc_titles[normalize_isrc(isrc)].append(col(r, "title") or "(untitled)")
 
@@ -90,13 +103,9 @@ def check(path):
             findings.append(("error",
                 f"UPC {upc} shared by different releases: "
                 + ", ".join(sorted(releases))))
-    if "release" not in cols:
-        for upc, count in sorted(upc_rows.items()):
-            if count > 1 and (is_valid_upc(upc) or is_valid_ean13(upc)):
-                findings.append(("review",
-                    f"UPC {upc} appears on {count} rows; expected for "
-                    "tracks of one release, an error for different "
-                    "products (add a release column to check)"))
+    for upc, count in sorted(upc_rows.items()):
+        if count > 1 and upc_unidentified[upc] and (is_valid_upc(upc) or is_valid_ean13(upc)):
+            findings.append(("review", f"UPC {upc} appears on {count} rows with incomplete release identity; add a complete release_id column to verify"))
     for isrc, titles in sorted(isrc_titles.items()):
         if len(titles) > 1:
             findings.append(("review",
@@ -107,13 +116,31 @@ def check(path):
     return findings
 
 
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Validate a music catalog CSV")
+    parser.add_argument("catalog")
+    parser.add_argument("--format", choices=("text", "json", "csv"), default="text")
+    args = parser.parse_args(argv)
+    try:
+        results = check(args.catalog)
+    except (OSError, UnicodeError, csv.Error) as exc:
+        print(f"Unable to read catalog: {exc}", file=sys.stderr)
+        return 2
+    if args.format == "json":
+        print(json.dumps([{"severity": s, "message": m} for s, m in results], ensure_ascii=False))
+    elif args.format == "csv":
+        writer = csv.writer(sys.stdout)
+        writer.writerow(("severity", "message"))
+        for severity, message in results:
+            safe = "'" + message if message.lstrip().startswith(("=", "+", "-", "@")) else message
+            writer.writerow((severity, safe))
+    else:
+        for severity, message in results:
+            print(f"[{severity}] {message}")
+        if not results:
+            print("Catalog OK: no problems found.")
+    return int(any(s == "error" for s, _ in results))
+
+
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        print(__doc__)
-        sys.exit(2)
-    results = check(sys.argv[1])
-    for severity, message in results:
-        print(f"[{severity}] {message}")
-    if not results:
-        print("Catalog OK: no problems found.")
-    sys.exit(1 if any(s == "error" for s, _ in results) else 0)
+    sys.exit(main())

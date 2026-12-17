@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Music Catalog Validator · NeuroKai</title>
+<title>Free Music Catalog Metadata Validator · NeuroKai</title>
+<meta name="description" content="Validate music catalog CSV metadata, ISRC and UPC/EAN checks locally in your browser. Open-source music distribution quality control.">
 <style>
 body{font-family:system-ui,sans-serif;background:#0A101B;color:#F0F5FA;margin:0;padding:2rem 1rem}
 main{max-width:760px;margin:auto}h1{font-size:1.8rem}.accent{color:#48DCD2}
@@ -10,34 +11,72 @@ button{background:#48DCD2;color:#0A101B;border:0;border-radius:8px;padding:.7rem
 li.error{color:#ff9c9c}li.review{color:#ffd98a}a{color:#987AFF}.note{opacity:.75;font-size:.9rem}
 </style></head><body><main>
 <h1>Music Catalog <span class="accent">Validator</span></h1>
-<p>Paste a catalog CSV with columns <code>title, release, isrc, upc</code>. Everything runs in your browser. Nothing is uploaded.</p>
+<p>Paste a comma, semicolon or tab-delimited CSV catalog with <code>isrc, upc</code> and optional <code>title, release, release_id</code> columns. Quoted fields are supported. This preview runs in your browser; use the Python CLI for authoritative reproducible checks.</p>
+<label for="csv">Catalog CSV</label>
 <textarea id="csv">title,release,isrc,upc
 Midnight Signal,Neon Rivers,USRC12600001,036000291452
 River Static,Neon Rivers,USRC12600002,036000291452
 Broken Barcode,Glass Cities,USRC12600003,036000291453
 No Identifier,Glass Cities,,</textarea>
 <button onclick="run()">Validate catalog</button>
-<ul id="out"></ul>
+<ul id="out" aria-live="polite"></ul>
 <p class="note">A UPC identifies a release, an ISRC identifies a recording. Tracks of one release legitimately share a UPC. Part of <a href="https://github.com/NeuroKai/music-catalog-toolkit">music-catalog-toolkit</a> by NeuroKai, open intelligence for the music industry.</p>
 <script>
-function validIsrc(c){return /^[A-Z]{2}[A-Z0-9]{3}\d{7}$/.test((c||'').replace(/[\s-]/g,'').toUpperCase())}
-function checkDigit(d){let t=0;[...d].reverse().forEach((ch,i)=>t+=+ch*(i%2?1:3));return (10-t%10)%10}
-function validUpc(c){c=(c||'').trim();return /^\d{12}$/.test(c)&&checkDigit(c.slice(0,11))===+c[11]}
-function validEan(c){c=(c||'').trim();if(!/^\d{13}$/.test(c))return false;let t=0;[...c.slice(0,12)].forEach((ch,i)=>t+=+ch*(i%2?3:1));return (10-t%10)%10===+c[12]}
+
+const ALIASES={title:["title","track","track title","song"],release:["release","album","release title","product"],release_id:["release_id","release id","product_id","product id"],isrc:["isrc"],upc:["upc","ean","barcode","upc/ean"]};
+function parseCSV(raw,sep){
+ const data=raw.replace(/^\uFEFF/,"");const rows=[];let row=[],field="",quoted=false,closed=false;
+ const endField=()=>{row.push(field);field="";closed=false};
+ const endRow=()=>{endField();if(row.some(x=>x!=="")||row.length>1)rows.push(row);row=[]};
+ for(let i=0;i<data.length;i++){
+  const ch=data[i];
+  if(quoted){if(ch==='"'){if(data[i+1]==='"'){field+='"';i++;}else{quoted=false;closed=true;}}else{field+=ch}continue}
+  if(ch===sep){endField();continue}
+  if(ch==="\n"||ch==="\r"){if(ch==="\r"&&data[i+1]==="\n")i++;endRow();continue}
+  if(closed)throw new Error("Unexpected character after quoted CSV field.");
+  if(ch==='"'){if(field!=="")throw new Error("Unexpected quote in unquoted CSV field.");quoted=true;continue}
+  field+=ch;
+ }
+ if(quoted)throw new Error("Unclosed quoted CSV field.");
+ if(row.length||field!==""||closed)endRow();
+ return rows;
+}
+function validIsrc(c){return /^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$/.test((c||"").replace(/[\s-]/g,"").toUpperCase())}
+function checkDigit(d){let t=0;[...d].reverse().forEach((ch,i)=>t+=Number(ch)*(i%2?1:3));return (10-t%10)%10}
+function validBarcode(c){return /^(?:[0-9]{12}|[0-9]{13})$/.test(c)&&checkDigit(c.slice(0,-1))===Number(c.slice(-1))}
+function checkCatalog(raw){
+ if(raw.length>2000000)throw new Error("Preview limit: 2 million characters. Use the Python CLI for large files.");
+ let rows=null,cols=null;
+ for(const sep of [",",";","\t"]){
+  try{const candidate=parseCSV(raw,sep);if(!candidate.length)continue;
+   const head=candidate[0].map(s=>s.trim().toLowerCase());const c={};
+   for(const [k,aliases] of Object.entries(ALIASES)){const matches=head.map((v,i)=>aliases.includes(v)?i:-1).filter(i=>i>=0);if(matches.length>1)throw new Error("Ambiguous "+k+" header");if(matches.length)c[k]=matches[0]}
+   if(c.isrc!==undefined&&c.upc!==undefined){rows=candidate;cols=c;break}
+  }catch(_){continue}
+ }
+ if(!rows)throw new Error("Could not parse CSV with unambiguous ISRC and UPC/EAN headers.");
+ const out=[],upcs=new Map(),isrcs=new Map();
+ const emit=(severity,message)=>out.push({severity,message});
+ if(rows.length<2){emit("error","Catalog contains no data rows");return out}
+ const val=(row,key)=>cols[key]===undefined?"":(row[cols[key]]||"").trim();
+ for(let i=1;i<rows.length;i++){
+  const r=rows[i];if(r.length!==rows[0].length){emit("error","Malformed CSV record "+(i+1));continue}
+  const t=val(r,"title")||("record "+(i+1)),u=val(r,"upc"),c=val(r,"isrc");
+  if(!u)emit("error",t+": missing UPC");else if(!validBarcode(u))emit("error",t+": invalid UPC "+u);
+  if(!c)emit("error",t+": missing ISRC");else if(!validIsrc(c))emit("error",t+": invalid ISRC "+c);
+  if(u){const group=upcs.get(u)||{releases:new Set(),count:0,unknown:0};group.count++;const identity=cols.release_id!==undefined?val(r,"release_id"):val(r,"release");if(identity)group.releases.add(identity);else group.unknown++;upcs.set(u,group)}
+  if(c&&validIsrc(c)){const normalized=c.replace(/[\s-]/g,"").toUpperCase();const group=isrcs.get(normalized)||[];group.push(t);isrcs.set(normalized,group)}
+ }
+ for(const [u,g] of upcs){if(g.releases.size>1)emit("error","UPC "+u+" shared by different releases: "+[...g.releases].sort().join(", "));if(g.count>1&&g.unknown&&validBarcode(u))emit("review","UPC "+u+" appears on "+g.count+" rows with incomplete release identity; add release_id to verify")}
+ for(const [c,t] of isrcs){if(t.length>1)emit("review","ISRC "+c+" appears "+t.length+" times; legitimate for the same recording on several releases")}
+ return out;
+}
 function run(){
- const lines=document.getElementById('csv').value.trim().split(/\r?\n/);
- const head=lines[0].split(',').map(s=>s.trim().toLowerCase());
- const idx=n=>head.indexOf(n); const rows=lines.slice(1).map(l=>l.split(',').map(s=>(s||'').trim()));
- const out=[]; const upcRel={}, isrcTitles={};
- rows.forEach(r=>{const upc=r[idx('upc')],rel=r[idx('release')],isrc=r[idx('isrc')];
-  if(upc&&rel){(upcRel[upc]=upcRel[upc]||new Set()).add(rel)}
-  if(isrc&&validIsrc(isrc)){(isrcTitles[isrc]=isrcTitles[isrc]||[]).push(r[idx('title')])}});
- rows.forEach((r,i)=>{const t=r[idx('title')]||('row '+(i+2)),upc=r[idx('upc')],isrc=r[idx('isrc')];
-  if(!upc)out.push(['error',t+': missing UPC']);else if(!validUpc(upc)&&!validEan(upc))out.push(['error',t+': invalid UPC '+upc]);
-  if(!isrc)out.push(['error',t+': missing ISRC']);else if(!validIsrc(isrc))out.push(['error',t+': invalid ISRC '+isrc])});
- Object.entries(upcRel).forEach(([u,s])=>{if(s.size>1)out.push(['error','UPC '+u+' shared by different releases: '+[...s].join(', ')])});
- Object.entries(isrcTitles).forEach(([c,t])=>{if(t.length>1)out.push(['review','ISRC '+c+' appears '+t.length+' times ('+t.join(', ')+'); legitimate for the same recording on several releases'])});
- document.getElementById('out').innerHTML=out.length?out.map(([s,m])=>'<li class="'+s+'">['+s+'] '+m+'</li>').join(''):'<li>Catalog OK: no problems found.</li>';
+ const target=document.getElementById("out");
+ target.replaceChildren();
+ try{const findings=checkCatalog(document.getElementById("csv").value);
+ for(const f of (findings.length?findings:[{severity:"",message:"No observed validation issues."}])){const li=document.createElement("li");li.className=f.severity;li.textContent=(f.severity?"["+f.severity+"] ":"")+f.message;target.appendChild(li);}
+ }catch(e){const li=document.createElement("li");li.className="error";li.textContent=e.message;target.appendChild(li)}
 }
 run();
 </script></main></body></html>
