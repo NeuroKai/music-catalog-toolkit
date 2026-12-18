@@ -41,7 +41,7 @@ python3 catalog_check.py my_catalog.csv
 python3 -m doctest isrc.py upc.py royalty.py -v
 ```
 
-No dependencies. Python 3.9+.
+No runtime dependencies. The test matrix covers Python 3.9 through 3.14.
 
 ## Install
 
@@ -60,11 +60,11 @@ music-catalog-check examples/catalog-demo.csv --format csv
 
 Exit codes: 0 for no errors (review notes may remain), 1 for errors, 2 for invalid CLI usage or unreadable input. Include a complete `release_id` column to distinguish separate releases with identical titles. Format checks do not prove identifier assignment or ownership. The browser demo is a limited preview; use the Python CLI for full catalog checks. Royalty splits must total exactly 100 percent; amounts are nonnegative integer cents.
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for reproducible bug reports using synthetic data.
+See the [validation rules and output examples](docs/rules.md) and [synthetic benchmark](docs/benchmark.md).
 
 ## Help validate the toolkit
 
-Run the [synthetic catalog example](examples/catalog-demo.csv) using the CLI. If the results differ from your expectations, open an issue describing the input, expected output, actual output and version. Do not upload real catalog data or confidential identifiers. Independent testing and reproducible reports are welcome.
+Run the [synthetic catalog example](examples/catalog-demo.csv) using the CLI. If the results differ from your expectations, open an issue describing the input, expected output, actual output and version. Do not upload real catalog data or confidential identifiers. Independent testing and reproducible reports are welcome. See the [independent verification checklist](docs/independent-verification.md).
 
 ## License
 

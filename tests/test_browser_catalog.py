@@ -1,24 +1,111 @@
+"""Compare the CLI with the browser script for the same synthetic data."""
+
+import json
 import pathlib
 import shutil
 import subprocess
+import sys
+import tempfile
 import unittest
+
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+NODE_CHECK = r"""
+const fs = require('node:fs');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+const output = {
+  items: [], replaceChildren() { this.items = []; },
+  appendChild(node) { this.items.push(node); }
+};
+const csv = { value: fs.readFileSync(process.argv[1], 'utf8') };
+const document = {
+  getElementById(id) { return id === 'out' ? output : csv; },
+  createElement(tag) {
+    assert.equal(tag, 'li');
+    return { set innerHTML(_) { throw new Error('Findings must be text'); } };
+  }
+};
+const context = { document, output, csv };
+vm.createContext(context);
+const script = fs.readFileSync('docs/index.html', 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
+vm.runInContext(script, context);
+const result = vm.runInContext(
+  'JSON.stringify({findings: checkCatalog(csv.value), visible: output.items.map(node => node.textContent)})',
+  context
+);
+process.stdout.write(result);
+"""
+
 
 @unittest.skipUnless(shutil.which("node"), "Node.js unavailable")
 class BrowserCatalogTests(unittest.TestCase):
-    def test_browser_csv_and_identifier_checks(self):
-        js = r"""
-const fs=require('fs'),vm=require('vm'),assert=require('assert');
-const code=fs.readFileSync('docs/index.html','utf8').match(/<script>([\s\S]*?)<\/script>/)[1].replace(/run\(\);\s*$/,'');
-const c=vm.createContext({});vm.runInContext(code,c);
-const check=s=>{c.input=s;return JSON.parse(vm.runInContext('JSON.stringify(checkCatalog(input))',c))};
-assert.strictEqual(check('title,release,isrc,upc\n"Track, A",Album,USRC12600001,036000291452').length,0);
-assert.strictEqual(check('title;release;isrc;upc\n"Track; A";Album;USRC12600001;036000291452').length,0);
-assert.strictEqual(check('title,release,isrc,upc\n"Track\nA",Album,USRC12600001,036000291452').length,0);
-assert.strictEqual(check('title,release,isrc,upc\nA,R,USRC12600001,036000291453')[0].severity,'error');
-const duplicate=check('title,release,release_id,isrc,upc\nA,R,X,USRC12600001,036000291452\nB,R,Y,USRC12600002,036000291452');
-assert(duplicate.some(x=>x.severity==='error'&&x.message.includes('different releases')));
-assert(check('title,release,isrc,upc\nA,R,USRC12600001,036000291452\nB,R,USRC12600001,036000291452').some(x=>x.severity==='review'));
-assert.throws(()=>check('title,isrc,upc\n"broken,USRC12600001,036000291452'));
-"""
-        subprocess.run(["node", "-e", js], cwd=ROOT, check=True)
+    def check_both(self, data, code):
+        with tempfile.TemporaryDirectory() as directory:
+            path = pathlib.Path(directory) / "catalog.csv"
+            path.write_bytes(data.encode("utf-8"))
+            cli = subprocess.run(
+                [sys.executable, str(ROOT / "catalog_check.py"), str(path), "--format", "json"],
+                cwd=directory, check=False, capture_output=True, text=True,
+            )
+            browser = subprocess.run(
+                ["node", "-e", NODE_CHECK, str(path)], cwd=ROOT,
+                check=False, capture_output=True, text=True,
+            )
+        self.assertEqual(cli.returncode, code, cli.stderr)
+        if code == 2:
+            self.assertNotEqual(browser.returncode, 0, browser.stdout)
+            self.assertIn("Unable to read catalog", cli.stderr)
+            return [], []
+        self.assertEqual(browser.returncode, 0, browser.stderr)
+        parsed = json.loads(browser.stdout)
+        self.assertEqual(parsed["findings"], json.loads(cli.stdout))
+        return parsed["findings"], parsed["visible"]
+
+    def test_quoted_csv_and_bom_in_every_dialect(self):
+        for delimiter in (",", ";", "\t"):
+            with self.subTest(delimiter=delimiter):
+                header = delimiter.join(["Track Title", "album", "isrc", "barcode"])
+                record = delimiter.join(['"Track, A; ""Live""\tMix\r\nSecond line"',
+                                         "Album", "us-rc1-26-00001", "036000291452"])
+                other = delimiter.join(["Track B", "Album", "USRC12600002", "036000291452"])
+                results, _ = self.check_both("\ufeff\r\n" + header + "\r\n" + record + "\r\n" + other, 0)
+                self.assertEqual(results, [])
+
+    def test_schema_and_bad_width(self):
+        for data, message in (
+            ("title;isrc\nA;USRC12600001\n", "Missing required columns: upc"),
+            ("title,isrc,upc,barcode\n", "Ambiguous columns: upc"),
+            ("title,isrc,upc\n", "Catalog contains no data rows"),
+            ("title,isrc,upc\nA,USRC12600001,036000291452,unexpected\n", "Malformed CSV record 2"),
+            ("title,isrc,upc\nA,USRC12600001\n", "Malformed CSV record 2"),
+        ):
+            with self.subTest(message=message):
+                results, _ = self.check_both(data, 1)
+                self.assertEqual(results, [{"severity": "error", "message": message}])
+
+    def test_duplicate_review_and_errors(self):
+        head = "title,release_id,isrc,upc\n"
+        a = "A,first,USRC12600001,036000291452\n"
+        b = ",,USRC12600001,036000291452\n"
+        reviews, _ = self.check_both(head + a + b, 0)
+        self.assertEqual([item["severity"] for item in reviews], ["review", "review"])
+        self.assertIn("(untitled)", reviews[1]["message"])
+        errors, _ = self.check_both(head + a + b.replace(",,", ",second,"), 1)
+        self.assertEqual([item["severity"] for item in errors], ["error", "review"])
+
+    def test_malformed_quoting_and_non_ascii_identifier(self):
+        header = "title,isrc,upc\n"
+        for tail in ('"Unclosed,USRC12600001,036000291452',
+                     '"Quoted"x,USRC12600001,036000291452'):
+            with self.subTest(tail=tail):
+                self.check_both(header + tail, 2)
+        errors, _ = self.check_both(header + 'Unicode,USRC1260000١,03600029145²\n', 1)
+        self.assertEqual(len(errors), 2)
+        self.assertTrue(all(item["message"].startswith("Unicode: invalid") for item in errors))
+
+    def test_browser_reports_untrusted_text_literally(self):
+        errors, visible = self.check_both(
+            'title,isrc,upc\n"<Track & notes>",USRC12600001,\n', 1
+        )
+        self.assertEqual(visible, ["[error] " + errors[0]["message"]])
+        self.assertIn("<Track & notes>", visible[0])
