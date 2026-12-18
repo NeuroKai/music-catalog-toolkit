@@ -1,20 +1,4 @@
-"""Scan a catalog CSV for the metadata problems that block migrations.
-
-Context matters, so findings carry a severity:
-
-- A UPC identifies a release, an ISRC identifies a recording. Tracks of
-  the same release legitimately share one UPC, so a repeated UPC is an
-  error only when it spans different releases, and a review note when
-  there is no release column to tell.
-- A repeated ISRC is not automatically an error: the same recording can
-  appear on several releases. It is flagged for review, with titles.
-- Missing or invalid identifiers are errors.
-
-Usage: python3 catalog_check.py catalog.csv
-Columns match case-insensitively with aliases: title/track,
-release/album, isrc, upc/ean/barcode. Comma, semicolon and tab
-delimiters are detected. Exit code 1 only when errors are found.
-"""
+"""Validate music catalog CSV files using context-aware identifier checks."""
 
 import argparse
 import csv
@@ -22,9 +6,10 @@ import json
 import sys
 from collections import defaultdict
 
-from isrc import is_valid_isrc, normalize_isrc
+from isrc import normalize_isrc
 from upc import is_valid_ean13, is_valid_upc
 
+DELIMITERS = (",", ";", "\t")
 ALIASES = {
     "title": ("title", "track", "track title", "song"),
     "release": ("release", "album", "release title", "product"),
@@ -32,87 +17,116 @@ ALIASES = {
     "isrc": ("isrc",),
     "upc": ("upc", "ean", "barcode", "upc/ean"),
 }
+REQUIRED = ("isrc", "upc")
 
 
-def _columns(fieldnames):
-    found = {}
-    for name in fieldnames or []:
-        if not name:
+def _columns(header):
+    names = [value.strip().lower() for value in header]
+    return {key: [i for i, name in enumerate(names) if name in aliases]
+            for key, aliases in ALIASES.items()}
+
+
+def _readers(stream):
+    for delimiter in DELIMITERS:
+        stream.seek(0)
+        parser = csv.reader(stream, delimiter=delimiter, strict=True)
+        try:
+            header = next((record for record in parser if record), [])
+        except csv.Error:
             continue
-        key = name.strip().lower()
-        for canonical, aliases in ALIASES.items():
-            if key in aliases and canonical not in found:
-                found[canonical] = name
-    return found
+        names = _columns(header)
+        yield delimiter, header, names
+
+
+def _valid_barcode(value):
+    return is_valid_upc(value) or is_valid_ean13(value)
 
 
 def check(path):
-    """Return findings as (severity, message): error or review."""
-    with open(path, newline="", encoding="utf-8-sig") as f:
-        sample = f.read(4096)
-        f.seek(0)
-        try:
-            dialect = csv.Sniffer().sniff(sample, delimiters=",;\t")
-        except csv.Error:
-            dialect = csv.excel
-        reader = csv.DictReader(f, dialect=dialect)
-        cols = _columns(reader.fieldnames)
-        rows = list(reader)
+    """Return ordered (severity, message) pairs for a UTF-8 CSV file."""
+    with open(path, newline="", encoding="utf-8-sig") as stream:
+        candidates = list(_readers(stream))
+        if not candidates:
+            raise csv.Error("Invalid CSV quoting in header")
 
+        def rank(candidate):
+            _, header, names = candidate
+            return (sum(bool(names[k]) for k in REQUIRED),
+                    sum(bool(positions) for positions in names.values()), len(header))
+
+        delimiter, header, names = max(candidates, key=rank)
+        if not header:
+            return [("error", "Missing required columns: isrc, upc")]
+        ambiguous = [key for key, positions in names.items() if len(positions) > 1]
+        if ambiguous:
+            return [("error", "Ambiguous columns: " + ", ".join(ambiguous))]
+        missing = [key for key in REQUIRED if not names[key]]
+        if missing:
+            return [("error", "Missing required columns: " + ", ".join(missing))]
+
+        columns = {key: positions[0] for key, positions in names.items() if positions}
+        stream.seek(0)
+        parser = csv.reader(stream, delimiter=delimiter, strict=True)
+        records = (record for record in parser if record)
+        next(records)
+        return _check_records(records, len(header), columns)
+
+
+def _check_records(records, width, columns):
     def col(row, name):
-        key = cols.get(name)
-        return (row.get(key) or "").strip() if key else ""
-
-    missing = [key for key in ("isrc", "upc") if key not in cols]
-    if missing:
-        return [("error", "Missing required columns: " + ", ".join(missing))]
-    if not rows:
-        return [("error", "Catalog contains no data rows")]
+        return row[columns[name]].strip() if name in columns else ""
 
     findings = []
     upc_releases = defaultdict(set)
-    upc_rows = defaultdict(int)
-    upc_unidentified = defaultdict(int)
+    upc_counts = defaultdict(int)
+    incomplete_upcs = set()
     isrc_titles = defaultdict(list)
-    for r in rows:
-        upc, isrc = col(r, "upc"), col(r, "isrc")
-        if upc:
-            upc_rows[upc] += 1
-            identity = col(r, "release_id") if "release_id" in cols else col(r, "release")
+    has_records = False
+    for number, record in enumerate(records, start=2):
+        has_records = True
+        if len(record) != width:
+            findings.append(("error", f"Malformed CSV record {number}"))
+            continue
+        raw_title = col(record, "title")
+        title = raw_title or f"row {number}"
+        upc, isrc = col(record, "upc"), col(record, "isrc")
+        if not upc:
+            findings.append(("error", f"{title}: missing UPC"))
+        else:
+            if not _valid_barcode(upc):
+                findings.append(("error", f"{title}: invalid UPC {upc}"))
+            upc_counts[upc] += 1
+            identity = col(record, "release_id" if "release_id" in columns else "release")
             if identity:
                 upc_releases[upc].add(identity)
             else:
-                upc_unidentified[upc] += 1
-        if isrc and is_valid_isrc(isrc):
-            isrc_titles[normalize_isrc(isrc)].append(col(r, "title") or "(untitled)")
-
-    for i, r in enumerate(rows, start=2):
-        title = col(r, "title") or f"row {i}"
-        upc, isrc = col(r, "upc"), col(r, "isrc")
-        if not upc:
-            findings.append(("error", f"{title}: missing UPC"))
-        elif not (is_valid_upc(upc) or is_valid_ean13(upc)):
-            findings.append(("error", f"{title}: invalid UPC {upc}"))
+                incomplete_upcs.add(upc)
         if not isrc:
             findings.append(("error", f"{title}: missing ISRC"))
-        elif not is_valid_isrc(isrc):
-            findings.append(("error", f"{title}: invalid ISRC {isrc}"))
+        else:
+            try:
+                key = normalize_isrc(isrc)
+            except ValueError:
+                findings.append(("error", f"{title}: invalid ISRC {isrc}"))
+            else:
+                isrc_titles[key].append(raw_title or "(untitled)")
 
+    if not has_records:
+        return [("error", "Catalog contains no data rows")]
     for upc, releases in sorted(upc_releases.items()):
         if len(releases) > 1:
-            findings.append(("error",
-                f"UPC {upc} shared by different releases: "
-                + ", ".join(sorted(releases))))
-    for upc, count in sorted(upc_rows.items()):
-        if count > 1 and upc_unidentified[upc] and (is_valid_upc(upc) or is_valid_ean13(upc)):
-            findings.append(("review", f"UPC {upc} appears on {count} rows with incomplete release identity; add a complete release_id column to verify"))
+            findings.append(("error", f"UPC {upc} shared by different releases: "
+                             + ", ".join(sorted(releases))))
+    for upc in sorted(incomplete_upcs):
+        count = upc_counts[upc]
+        if count > 1 and _valid_barcode(upc):
+            findings.append(("review", f"UPC {upc} appears on {count} rows with incomplete "
+                             "release identity; add a complete release_id column to verify"))
     for isrc, titles in sorted(isrc_titles.items()):
         if len(titles) > 1:
-            findings.append(("review",
-                f"ISRC {isrc} appears {len(titles)} times "
-                f"({', '.join(titles)}); legitimate for the same "
-                "recording on several releases, an error when the "
-                "recordings differ"))
+            findings.append(("review", f"ISRC {isrc} appears {len(titles)} times "
+                             f"({', '.join(titles)}); legitimate for the same "
+                             "recording on several releases, an error when the recordings differ"))
     return findings
 
 
