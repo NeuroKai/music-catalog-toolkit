@@ -112,6 +112,31 @@ class BrowserCatalogTests(unittest.TestCase):
                 findings, _ = self.check_both(data, 1)
                 self.assertEqual(findings, [{"severity": "error", "message": "Ambiguous columns: isrc"}])
 
+    def test_release_title_alias(self):
+        rows = ('"Sol, ao vivo",Luz,ZZAAA2600001,036000291452\n'
+                'Eco,Outro,ZZAAA2600003,036000291452\n')
+        for header in ("release title", "release_title", "Release_Title"):
+            with self.subTest(header=header):
+                data = f"track title,{header},isrc,barcode\n" + rows
+                findings, _ = self.check_both(data, 1)
+                self.assertEqual(findings, [{
+                    "severity": "error",
+                    "message": "UPC 036000291452 shared by different releases: Luz, Outro",
+                }])
+                clean, _ = self.check_both(data.replace("Outro", "Luz"), 0)
+                self.assertEqual(clean, [])
+
+    def test_release_title_matching_and_precedence(self):
+        data = ("release_id,release_title,isrc,barcode\n"
+                "demo-01,Luz,ZZAAA2600001,036000291452\n"
+                "demo-01,Outro,ZZAAA2600003,036000291452\n")
+        clean, _ = self.check_both(data, 0)
+        self.assertEqual(clean, [])
+        ambiguous, _ = self.check_both(data.replace("release_id", "album"), 1)
+        self.assertEqual(ambiguous, [{"severity": "error", "message": "Ambiguous columns: release"}])
+        near_match, _ = self.check_both(data.replace("release_id", "release_title_note"), 1)
+        self.assertIn("shared by different releases", near_match[0]["message"])
+
     def test_schema_and_bad_width(self):
         for data, message in (
             ("title;isrc\nA;USRC12600001\n", "Missing required columns: upc"),
