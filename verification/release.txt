@@ -1,0 +1,2 @@
+# SHA256 of the published Python wheel, from the v0.2.1 publish attestation.
+music-catalog-toolkit==0.2.1 --hash=sha256:b8f299c834a144868f8addc70db90982af4b89d9b2be013bb0b5d5fda0742066

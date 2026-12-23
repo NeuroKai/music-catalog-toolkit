@@ -1,0 +1,29 @@
+name: Verify published wheel
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'verification/release.txt'
+      - '.github/workflows/verify-package.yml'
+  pull_request:
+    paths:
+      - 'verification/release.txt'
+      - '.github/workflows/verify-package.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install the exact published wheel in a fresh environment
+        run: |
+          python3 -m venv "$RUNNER_TEMP/release-check"
+          "$RUNNER_TEMP/release-check/bin/python" -m pip install --no-cache-dir \
+            --disable-pip-version-check --no-deps --only-binary=:all: \
+            --require-hashes -r verification/release.txt
+      - name: Check the installed CLI from outside the source tree
+        run: python3 scripts/smoke_installed.py "$RUNNER_TEMP/release-check/bin/music-catalog-check"
