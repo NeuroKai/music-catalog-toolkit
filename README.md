@@ -8,15 +8,13 @@
 
 [Try the browser preview](https://neurokai.github.io/music-catalog-toolkit/) · [Latest releases](https://github.com/NeuroKai/music-catalog-toolkit/releases) · [CI results](https://github.com/NeuroKai/music-catalog-toolkit/actions) · [Report an issue](https://github.com/NeuroKai/music-catalog-toolkit/issues)
 
-No account is needed for the browser preview. Start with the included synthetic example. The browser preview supports quoted fields and common delimiters; use the Python CLI for reproducible full catalog checks.
+## Try a catalog in 60 seconds
 
-Open, dependency-free tools for independent artists, labels and distributors
-who work with music catalogs every day and keep hitting the same metadata
-problems: invalid ISRCs, duplicated UPCs, broken royalty splits and catalog
-spreadsheets that get rejected by distributors.
+1. [Open the validator](https://neurokai.github.io/music-catalog-toolkit/). The built-in CSV has **3 errors and 1 review**. No account or installation required.
+2. Select **Clean example** to see why two tracks on the same release can share a barcode. Change one product ID and validate again to see the conflict.
+3. Open a UTF-8 CSV locally or paste rows. Download the JSON report for follow-up. Reports can contain titles and identifiers. Keep private reports local.
 
-Built and maintained by [NeuroKai](https://github.com/NeuroKai), an independent open-source project focused on music infrastructure,
-including catalog migration, duplicate detection and metadata quality.
+**Walkthrough** · [English](docs/quickstart.md#english) · [Português](docs/quickstart.md#português) · [Español](docs/quickstart.md#español) · [Supported column names](docs/rules.md#input)
 
 ## Tools
 
@@ -51,13 +49,20 @@ No runtime dependencies. The test matrix covers Python 3.9 through 3.14.
 pip install music-catalog-toolkit
 ```
 
-Also on [PyPI](https://pypi.org/project/music-catalog-toolkit/). From source: `python -m pip install .`
+For the examples below, use an isolated environment in a checkout of this repository
+and install the checked-out version with `python -m pip install .`. The published
+package may lag behind development. The example CSVs are in the repository.
 
 ## Generate reports
+
+[Comma-separated demo](examples/catalog-demo.csv) · [Semicolon demo](examples/catalog-demo-semicolon.csv)
+
+The first two commands intentionally exit 1. The third prints `[]` and exits 0.
 
 ```bash
 music-catalog-check examples/catalog-demo.csv --format json
 music-catalog-check examples/catalog-demo.csv --format csv
+music-catalog-check examples/catalog-demo-semicolon.csv --format json
 ```
 
 Exit codes: 0 for no errors (review notes may remain), 1 for errors, 2 for invalid CLI usage or unreadable input. Include a complete `release_id` column to distinguish separate releases with identical titles. Format checks do not prove identifier assignment or ownership. The browser demo is a limited preview; use the Python CLI for full catalog checks. Royalty splits must total exactly 100 percent; amounts are nonnegative integer cents.
