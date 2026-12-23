@@ -20,7 +20,7 @@ logical records, including the header, not embedded line breaks.
 | Track title | No | `title`, `track`, `track title`, `song` |
 | Release title | No | `release`, `album`, `release title`, `product` |
 | Release ID | No | `release_id`, `release id`, `product_id`, `product id` |
-| ISRC | Yes | `isrc` |
+| ISRC | Yes | `isrc`, `track_isrc` |
 | UPC / EAN | Yes | `upc`, `ean`, `barcode`, `upc/ean` |
 
 Headers are case-insensitive; headers and values are trimmed. Use only one
@@ -40,9 +40,9 @@ Track Title;Album;Product ID;ISRC;Barcode
 
 Here `Track Title` supplies the recording title, `Album` the release title,
 `Product ID` the release identity, `ISRC` the recording identifier and
-`Barcode` the UPC. Rename `track_isrc` to `isrc` before use. Unrecognized
-headers are ignored, so a file with only `track_isrc` and `upc` is missing
-the required ISRC column.
+`Barcode` the UPC. You can use `track_isrc` instead of `isrc`. Including both
+headers produces an ambiguous column error, even if the values match.
+Unrecognized headers such as `track_isrc_extra` are ignored.
 
 ## Findings
 

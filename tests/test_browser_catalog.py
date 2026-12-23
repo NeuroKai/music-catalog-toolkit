@@ -88,8 +88,22 @@ class BrowserCatalogTests(unittest.TestCase):
         conflict, _ = self.check_both(data.replace("demo-01", "demo-02", 1), 1)
         self.assertEqual(len(conflict), 1)
         self.assertIn("shared by different releases", conflict[0]["message"])
-        missing, _ = self.check_both(data.replace("ISRC", "track_isrc"), 1)
+        missing, _ = self.check_both(data.replace("ISRC", "track_isrc_extra"), 1)
         self.assertEqual(missing[0]["message"], "Missing required columns: isrc")
+
+    def test_track_isrc_alias(self):
+        for header in ("track_isrc", "Track_ISRC"):
+            with self.subTest(header=header):
+                data = f"title,{header},upc\nMorning,ZZAAA2600001,036000291452\n"
+                findings, _ = self.check_both(data, 0)
+                self.assertEqual(findings, [])
+
+    def test_conflicting_isrc_headers(self):
+        for headers in ("isrc,track_isrc", "TRACK_ISRC,ISRC"):
+            with self.subTest(headers=headers):
+                data = f"title,{headers},upc\nMorning,ZZAAA2600001,ZZAAA2600002,036000291452\n"
+                findings, _ = self.check_both(data, 1)
+                self.assertEqual(findings, [{"severity": "error", "message": "Ambiguous columns: isrc"}])
 
     def test_schema_and_bad_width(self):
         for data, message in (
