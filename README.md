@@ -16,6 +16,14 @@
 
 **Walkthrough** · [English](docs/quickstart.md#english) · [Português](docs/quickstart.md#português) · [Español](docs/quickstart.md#español) · [Supported column names](docs/rules.md#input)
 
+## Which version should I use?
+
+| Need | Use |
+| --- | --- |
+| A fixed Python package | [0.2.1](https://pypi.org/project/music-catalog-toolkit/0.2.1/) with an `isrc` column. [Verified scope and corrections](CHANGELOG.md#v021) |
+| An export with `track_isrc` | [Live validator](https://neurokai.github.io/music-catalog-toolkit/) or a checkout of the current source. Only one ISRC column is allowed. |
+| A reproducible automation example | [Sample CSV and workflow](https://neurokai.github.io/catalog-checks/) |
+
 ## Tools
 
 - `isrc.py` — validate and normalize ISRC codes (ISO 3901), with or without hyphens.
@@ -46,12 +54,11 @@ No runtime dependencies. The test matrix covers Python 3.9 through 3.14.
 ## Install
 
 ```bash
-pip install music-catalog-toolkit
+python -m pip install music-catalog-toolkit==0.2.1
+music-catalog-check --help
 ```
 
-For the examples below, use an isolated environment in a checkout of this repository
-and install the checked-out version with `python -m pip install .`. The published
-package may lag behind development. The example CSVs are in the repository.
+[Test the installed package without cloning](docs/independent-verification.md) or [inspect the clean installation check](https://github.com/NeuroKai/music-catalog-toolkit/actions/workflows/verify-package.yml). To try the latest source instead, run `python -m pip install .` in a separate virtual environment from the repository root. The sample files below are in the repository.
 
 ## Generate reports
 
@@ -71,12 +78,12 @@ See the [validation rules and output examples](docs/rules.md) and [synthetic ben
 
 ## Check a catalog in CI
 
-Use the [composite action](action.yml) after checkout on a Linux runner with Python 3.9+ and Bash. Replace `REVIEWED_COMMIT_SHA` with a full reviewed commit from this repository containing the action. Set `catalog` to a workspace-relative path. No package installation is required.
+Use the [composite action](action.yml) after checkout on a Linux runner with Python 3.9+ and Bash. This example pins the reviewed v0.2.1 revision. Set `catalog` to a workspace-relative path. No package installation is required.
 
 ```yaml
 - name: Check catalog
   id: catalog
-  uses: NeuroKai/music-catalog-toolkit@REVIEWED_COMMIT_SHA
+  uses: NeuroKai/music-catalog-toolkit@b500a0769096d6cd31ec9cc67f757ac19e32f9f3
   with:
     catalog: examples/catalog.csv
 ```

@@ -1,6 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- The CLI, bundled checker and browser now accept `track_isrc` as an alias for `isrc`. Supplying both headers is an error even if their values agree. Thanks to [AAD0098](https://github.com/NeuroKai/music-catalog-toolkit/pull/17) for the contribution.
+
 ## v0.2.1
+
+**Release clarification.** The original release description referred to ISWC normalization, accent-insensitive duplicate titles, `validate_csv`, and a waterfall benchmark. Those features are absent from [this tag](https://github.com/NeuroKai/music-catalog-toolkit/tree/v0.2.1). The catalog benchmark is [scripts/benchmark_catalog.py](https://github.com/NeuroKai/music-catalog-toolkit/blob/v0.2.1/scripts/benchmark_catalog.py). Whitespace-only identifiers are treated as missing.
+
+The tag includes local browser file import, JSON export, the reusable catalog action and a corrected build configuration. The wheel contains the Python checker, identifier helpers and split calculator. The site, action and examples live in the repository.
+
 Aligned CLI and browser CSV parsing and validation, including quoted fields and semicolon-delimited input. Added validation rule documentation, machine-readable report examples, a reproducible synthetic benchmark (1k, 10k and 100k rows) and an independent verification checklist. Installed-wheel smoke checks across supported Python versions.
 
 ## v0.2.0
