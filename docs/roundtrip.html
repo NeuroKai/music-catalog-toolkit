@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Does your spreadsheet keep leading zeros? | Music Catalog Toolkit</title>
+<meta name="description" content="Test whether a spreadsheet preserves UPC, EAN and release ID text. Use a fictional two-track CSV and compare the exported copy locally.">
+<link rel="canonical" href="https://neurokai.github.io/music-catalog-toolkit/roundtrip.html">
+<style>
+*{box-sizing:border-box}
+body{background:#0b0b0b;color:#f5f3ef;font:17px/1.5 system-ui,sans-serif;margin:auto;max-width:800px;padding:20px}
+nav,footer,.actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+nav,footer{justify-content:space-between;font-size:14px}
+nav b{letter-spacing:.1em;border-left:10px solid #fa290e;padding-left:10px}
+a{color:inherit;text-underline-offset:4px}
+nav a{padding:8px}
+[aria-current]{color:#ff997f;text-decoration-thickness:3px}
+h1{font-size:clamp(34px,6vw,60px);line-height:1.03;letter-spacing:-.05em}
+p{color:#d2cfca}
+button,.primary,label{display:inline-block;cursor:pointer;font:600 16px system-ui,sans-serif;padding:12px;border-radius:5px}
+button,label{color:inherit;background:#202020;border:1px solid #797979}
+.primary{background:#f5f3ef;color:#111;text-decoration:none}
+label{position:relative;overflow:hidden}
+input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+label:focus-within,:focus-visible{outline:3px solid #ff997f;outline-offset:3px}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:clamp(13px,2.5vw,17px)}
+td,th{padding:10px 4px;border-bottom:1px solid #484747;overflow-wrap:anywhere}
+td{font-family:ui-monospace,monospace}
+td:last-child{font-family:inherit}
+[data-changed]{color:#ff997f}
+output{display:block;font-weight:bold;margin:24px 0 10px}
+footer{border-top:1px solid #797979;margin:32px 0;padding:20px 0}
+</style>
+</head>
+<body>
+<nav><b>NEUROKAI</b><span><a href="#en">English</a><a href="#pt">Português</a><a href="#es">Español</a></span></nav>
+<main>
+<h1 id="title"></h1>
+<noscript>Enable JavaScript to compare the synthetic CSV locally.</noscript>
+<p id="intro"></p>
+<div class="actions">
+<a class="primary" id="download" download="two-tracks.csv"></a>
+<label><span id="choose"></span><input type="file" id="file" accept=".csv,.tsv,.txt"></label>
+<button id="demo" type="button"></button>
+</div>
+<output id="summary" aria-live="polite"></output>
+<table>
+<thead><tr><th id="column"></th><th id="expected"></th><th id="result"></th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<p id="why"></p>
+<p id="fix"></p>
+<footer><a id="validator" href="./"></a><a id="report" href="https://github.com/NeuroKai/music-catalog-toolkit/issues/4"></a></footer>
+</main>
+<script>
+"use strict";
+const sample = "isrc,release_id,barcode\r\nZZAAA2600001,0007,097555123452\r\nZZAAA2600002,0008,0123456789012\r\n";
+const original = sample.trim().split("\r\n").map(row => row.split(","));
+const fields = [[1,2],[2,2],[1,1],[2,1]];
+// This compares only our two fixed records. No sample field contains an embedded separator or quote.
+function compare(text) {
+  const lines = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").replace(/\n$/, "").split("\n");
+  if (lines.length !== 3) return null;
+  const sep = lines[0].match(/[,;\t]/);
+  if (!sep) return null;
+  const data = lines.map(line => line.split(sep[0]).map(cell => cell.replace(/^"([^"]*)"$/, "$1")));
+  if (data.some((row,i) => row.length !== 3 || row[0] !== original[i][0]) ||
+      data[0].some((value,i) => value !== original[0][i])) return null;
+  return fields.map(([r,c]) => {
+    const before = original[r][c], after = data[r][c];
+    if (before === after) return "same";
+    const removed = before.length - after.length;
+    return after && removed > 0 && before === "0".repeat(removed) + after ? "lost" : "changed";
+  });
+}
+const copy = {
+  en: {
+    title:"Did your spreadsheet drop a zero?",
+    intro:"Download the two fictional tracks. Open the CSV in your spreadsheet, export a new UTF-8 copy without editing or sorting, then select that copy here. Use only the sample. It stays in your browser.",
+    download:"1. Get sample CSV", choose:"2. Check copy", demo:"Simulate lost zeros",
+    column:"Row / field", expected:"Original", result:"Result", same:"Preserved", lost:"Zero lost", changed:"Changed",
+    idle:"Original values", preview:"Simulation only", ok:"All six sample values match.", diff:"Some identifiers changed.",
+    invalid:"Use the two original rows in order, including the header. Export as UTF-8 with commas, semicolons or tabs.",
+    why:"Removing the first zero from 0123456789012 leaves a valid 12-digit barcode. A check digit alone cannot tell you whether the text changed.",
+    fix:"Import barcode and release_id as text before opening the original. Export again and compare. Never guess missing digits.",
+    validator:"Open catalog validator", report:"Share sample results only"
+  },
+  pt: {
+    title:"Sua planilha apagou um zero?",
+    intro:"Baixe as duas faixas fictícias. Abra o CSV na planilha e exporte outra cópia em UTF-8 sem editar ou ordenar as linhas. Selecione a cópia aqui. Use apenas o exemplo. O arquivo fica no navegador.",
+    download:"1. Baixar CSV", choose:"2. Conferir cópia", demo:"Simular perda de zeros",
+    column:"Linha / campo", expected:"Original", result:"Resultado", same:"Preservado", lost:"Perdeu zero", changed:"Alterado",
+    idle:"Valores originais", preview:"Simulação", ok:"Os seis valores do exemplo foram preservados.", diff:"Alguns identificadores mudaram.",
+    invalid:"Mantenha o cabeçalho e as duas linhas na ordem original. Exporte em UTF-8 com vírgula, ponto e vírgula ou tabulação.",
+    why:"Ao retirar o primeiro zero de 0123456789012, sobra um código válido de 12 dígitos. O dígito verificador sozinho não revela que o texto mudou.",
+    fix:"Ao importar o original, defina barcode e release_id como texto. Exporte de novo e compare. Nunca adivinhe os dígitos perdidos.",
+    validator:"Abrir validador de catálogo", report:"Relatar só o resultado do exemplo"
+  },
+  es: {
+    title:"¿Tu hoja de cálculo borró un cero?",
+    intro:"Descarga las dos pistas ficticias. Abre el CSV en tu hoja de cálculo y exporta otra copia en UTF-8 sin editar ni ordenar las filas. Selecciona la copia aquí. Usa solo el ejemplo. El archivo se queda en el navegador.",
+    download:"1. Descargar CSV", choose:"2. Revisar copia", demo:"Simular pérdida de ceros",
+    column:"Fila / campo", expected:"Original", result:"Resultado", same:"Conservado", lost:"Perdió cero", changed:"Modificado",
+    idle:"Valores originales", preview:"Simulación", ok:"Se conservaron los seis valores del ejemplo.", diff:"Algunos identificadores cambiaron.",
+    invalid:"Conserva el encabezado y las dos filas en el orden original. Exporta en UTF-8 con comas, punto y coma o tabulaciones.",
+    why:"Al quitar el primer cero de 0123456789012 queda un código válido de 12 dígitos. El dígito de control por sí solo no revela que el texto cambió.",
+    fix:"Al importar el original, define barcode y release_id como texto. Exporta de nuevo y compara. Nunca adivines los dígitos perdidos.",
+    validator:"Abrir validador de catálogo", report:"Compartir solo el resultado del ejemplo"
+  }
+};
+const get = id => document.getElementById(id);
+let state = "idle", findings = null, selection = 0;
+function render() {
+  const lang = ["pt","es"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "en";
+  document.documentElement.lang = lang === "pt" ? "pt-BR" : lang;
+  const labels = copy[lang];
+  for (const link of document.querySelectorAll("nav a")) {
+    if (link.hash === "#" + lang) link.setAttribute("aria-current","true");
+    else link.removeAttribute("aria-current");
+  }
+  for (const id of ["title","intro","download","choose","demo","column","expected","result","why","fix","validator","report"])
+    get(id).textContent = labels[id];
+  get("validator").href = "./#" + lang;
+  get("summary").textContent = labels[state];
+  get("rows").replaceChildren();
+  fields.forEach(([r,c],i) => {
+    const tr = get("rows").insertRow();
+    tr.insertCell().textContent = (r+1) + " / " + original[0][c];
+    tr.insertCell().textContent = original[r][c];
+    const result = tr.insertCell();
+    result.textContent = findings ? labels[findings[i]] : "·";
+    if (findings && findings[i] !== "same") result.dataset.changed = "";
+  });
+}
+get("download").href = "data:text/csv;charset=utf-8," + encodeURIComponent(sample);
+get("demo").onclick = () => {
+  selection++;
+  findings = compare(sample.replace(/,0+/g, ","));
+  state = "preview";
+  render();
+};
+get("file").onchange = async event => {
+  const file = event.target.files[0];
+  if (!file) return;
+  event.target.value = "";
+  const ticket = ++selection;
+  let values = null;
+  try {
+    if (file.size <= 4096) values = compare(new TextDecoder("utf-8", {fatal:true}).decode(await file.arrayBuffer()));
+  } catch { values = null; }
+  if (ticket !== selection) return;
+  findings = values;
+  state = !values ? "invalid" : values.every(x => x === "same") ? "ok" : "diff";
+  render();
+};
+window.addEventListener("hashchange",render);
+render();
+</script>
+</body>
+</html>

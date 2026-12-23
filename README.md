@@ -20,6 +20,12 @@ For offline use, choose **Download offline validator** on the page. The standalo
 
 **Walkthrough** · [English](docs/quickstart.md#english) · [Português](docs/quickstart.md#português) · [Español](docs/quickstart.md#español) · [Supported column names](docs/rules.md#input)
 
+## Does your spreadsheet keep leading zeros?
+
+[Check a two-track CSV](https://neurokai.github.io/music-catalog-toolkit/roundtrip.html) · [Português](https://neurokai.github.io/music-catalog-toolkit/roundtrip.html#pt) · [Español](https://neurokai.github.io/music-catalog-toolkit/roundtrip.html#es)
+
+Export the fictional sample through your spreadsheet, then compare the saved copy locally. One barcode still passes its check digit after losing a zero. This test checks the exact text, including the release IDs. Use only the supplied sample.
+
 ## Which version should I use?
 
 | Need | Use |
