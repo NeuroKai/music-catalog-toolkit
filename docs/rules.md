@@ -18,7 +18,7 @@ logical records, including the header, not embedded line breaks.
 | Column | Required | Accepted headers |
 | --- | --- | --- |
 | Track title | No | `title`, `track`, `track title`, `song` |
-| Release title | No | `release`, `album`, `release title`, `product` |
+| Release title | No | `release`, `album`, `release title`, `release_title`, `product` |
 | Release ID | No | `release_id`, `release id`, `product_id`, `product id` |
 | ISRC | Yes | `isrc`, `track_isrc` |
 | UPC / EAN | Yes | `upc`, `ean`, `barcode`, `upc/ean` |
