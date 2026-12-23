@@ -1,5 +1,7 @@
 """Exercise the exact sample served by the spreadsheet comparison page."""
+import errno
 import html
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
@@ -7,7 +9,9 @@ import re
 import shutil
 import subprocess
 import tempfile
+import time
 import unittest
+from urllib.parse import unquote
 
 from catalog_check import check
 
@@ -50,7 +54,8 @@ for (const bad of ["", sample + sample, sample.replace("isrc","track"), sample.r
     def test_download_and_compare(self):
         harness = """
 <script>
-window.onload = async () => {
+async function verify() {
+  const expect = (ok, label) => { if (!ok) throw Error(label); };
   const frame = document.querySelector("iframe");
   const doc = frame.contentDocument;
   const get = id => doc.getElementById(id);
@@ -58,27 +63,79 @@ window.onload = async () => {
   const load = async data => get("file").onchange({target:{files:[new File([data],"sample.csv")]}});
   const result = () => get("summary").textContent;
   get("demo").click();
-  if (result() !== "Simulation only" || doc.querySelectorAll("[data-changed]").length !== 4) return;
+  const changes = () => doc.querySelectorAll("[data-changed]").length;
+  expect(result() === "Simulation only" && changes() === 4, "simulation");
   await load(sample);
-  if (result() !== "All six sample values match.") return;
+  expect(result() === "All six sample values match.", "original CSV");
   await load(sample.replace("0123456789012","123456789012"));
-  if (result() !== "Some identifiers changed." || doc.querySelectorAll("[data-changed]").length !== 1) return;
+  expect(result() === "Some identifiers changed." && changes() === 1, "missing zero");
   for (const lang of ["pt","es","en"]) {
     frame.contentWindow.location.hash = lang;
     frame.contentWindow.render();
-    if (doc.documentElement.scrollWidth > frame.clientWidth || !doc.documentElement.lang.startsWith(lang)) return;
+    expect(doc.documentElement.scrollWidth <= frame.clientWidth, "overflow " + lang);
+    expect(doc.documentElement.lang.startsWith(lang), "language " + lang);
   }
   await load(new Uint8Array([255]));
-  if (doc.querySelectorAll("[data-changed]").length || !result().includes("UTF-8")) return;
-  document.body.textContent = "ROUNDTRIP_OK";
+  expect(changes() === 0 && result().includes("UTF-8"), "invalid encoding");
+}
+window.onload = async () => {
+  let status = "ROUNDTRIP_OK";
+  try { await verify(); } catch (error) { status = String(error); }
+  await fetch("/result/" + encodeURIComponent(status));
 };
 </script>"""
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "test.html"
-            path.write_text('<!doctype html><body><iframe width="390" height="1200" srcdoc="'
-                            + html.escape(PAGE) + '"></iframe>' + harness, encoding="utf-8")
-            result = subprocess.run([BROWSER, "--headless", "--disable-background-networking",
-                                     f"--user-data-dir={tmp}/profile", "--virtual-time-budget=4000",
-                                     "--dump-dom", path.as_uri()], capture_output=True, text=True, timeout=40)
-            self.assertEqual(result.returncode, 0, result.stderr[-600:])
-            self.assertIn("<body>ROUNDTRIP_OK</body>", result.stdout[-500:])
+        # A DOM dump on a virtual clock can precede completion of real File reads.
+        # Serve only this fixture on loopback and wait for the final assertion.
+        page = ('<!doctype html><meta charset="utf-8"><body><iframe width="390" height="1200" srcdoc="'
+                + html.escape(PAGE) + '"></iframe>' + harness).encode()
+        results = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *args):
+                pass
+
+            def do_GET(self):
+                if self.path.startswith("/result/"):
+                    self.send_response(204)
+                    self.end_headers()
+                    results.append(unquote(self.path[len("/result/"):]))
+                    return
+                if self.path != "/":
+                    return self.send_error(404)
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.end_headers()
+                self.wfile.write(page)
+
+        # A browser helper may still be flushing the profile after the parent exits.
+        # Retry only directory cleanup, never the browser or its assertions.
+        def cleanup(profile):
+            deadline = time.monotonic() + 2
+            while True:
+                try:
+                    profile.cleanup()
+                    return
+                except OSError as exc:
+                    if exc.errno != errno.ENOTEMPTY or time.monotonic() >= deadline:
+                        raise
+                    time.sleep(0.1)
+
+        profile = tempfile.TemporaryDirectory()
+        self.addCleanup(cleanup, profile)
+        with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+            server.timeout = 0.2
+            args = [BROWSER, "--headless", "--disable-background-networking",
+                    f"--user-data-dir={profile.name}/profile", f"http://127.0.0.1:{server.server_port}/"]
+            with subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as browser:
+                try:
+                    deadline = time.monotonic() + 30
+                    while not results and browser.poll() is None and time.monotonic() < deadline:
+                        server.handle_request()
+                    self.assertTrue(results, f"No result from browser (exit {browser.poll()})")
+                    self.assertEqual(results, ["ROUNDTRIP_OK"])
+                finally:
+                    browser.terminate()
+                    try:
+                        browser.wait(timeout=5)
+                    except subprocess.TimeoutExpired:
+                        browser.kill()
