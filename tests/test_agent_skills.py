@@ -29,6 +29,29 @@ class AgentSkillsTests(unittest.TestCase):
         self.assertEqual(p.returncode,0,p.stderr)
         self.assertEqual(json.loads(p.stdout)["counts"]["unchanged_observed"],2)
 
+    def test_migration_uses_catalog_identifier_headers(self):
+        canonical = HEADER + A + B
+        baseline = self.run_guard(canonical, canonical)
+        self.assertEqual(baseline.returncode, 0, baseline.stderr)
+        for label in ("track_isrc", "TrAcK_IsRc"):
+            renamed = canonical.replace("isrc,", label + ",", 1)
+            for source, target in ((renamed, canonical), (canonical, renamed)):
+                with self.subTest(header=label, source_renamed=source == renamed):
+                    result = self.run_guard(source, target)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(json.loads(result.stdout), json.loads(baseline.stdout))
+
+    def test_migration_rejects_ambiguous_or_partial_isrc_headers(self):
+        both = "track_isrc," + HEADER + A.split(",", 1)[0] + "," + A
+        unknown = HEADER.replace("isrc,", "track_isrc_extra,") + A
+        for value, message in ((both, "Ambiguous column: isrc"),
+                               (unknown, "Both ISRC and UPC/EAN columns are required")):
+            with self.subTest(message=message):
+                result = self.run_guard(value, HEADER + A)
+                self.assertEqual(result.returncode, 2)
+                self.assertEqual(result.stdout, "")
+                self.assertIn(message, result.stderr)
+
     def test_missing(self):
         p=self.run_guard(HEADER+A+B,HEADER+A)
         self.assertEqual(p.returncode,1)
