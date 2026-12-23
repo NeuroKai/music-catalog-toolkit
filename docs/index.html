@@ -1,27 +1,100 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Free Music Catalog Metadata Validator · NeuroKai</title>
-<meta name="description" content="Validate music catalog CSV metadata, ISRC and UPC/EAN checks locally in your browser. Open-source music distribution quality control.">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Music Catalog Validator · ISRC and UPC/EAN checker | NeuroKai</title>
+<meta name="description" content="Check a CSV for missing ISRCs, invalid UPC/EAN codes and release conflicts. Test two sample catalogs, then export your findings as JSON. Runs locally.">
+<link rel="canonical" href="https://neurokai.github.io/music-catalog-toolkit/">
+<meta property="og:title" content="Music Catalog Validator | NeuroKai">
+<meta property="og:description" content="Find barcode conflicts and repeated recordings in a music catalog. Run locally in your browser.">
 <style>
-body{font-family:system-ui,sans-serif;background:#0A101B;color:#F0F5FA;margin:0;padding:2rem 1rem}
-main{max-width:760px;margin:auto}h1{font-size:1.8rem}.accent{color:#48DCD2}
-textarea{width:100%;height:180px;background:#152132;color:#F0F5FA;border:1px solid #48DCD2;border-radius:8px;padding:.8rem;box-sizing:border-box}
-button{background:#48DCD2;color:#0A101B;border:0;border-radius:8px;padding:.7rem 1.4rem;font-weight:700;cursor:pointer;margin-top:1rem}
-li.error{color:#ff9c9c}li.review{color:#ffd98a}a{color:#987AFF}.note{opacity:.75;font-size:.9rem}
-</style></head><body><main>
-<h1>Music Catalog <span class="accent">Validator</span></h1>
-<p>Paste a comma, semicolon or tab-delimited CSV catalog with <code>isrc, upc</code> and optional <code>title, release, release_id</code> columns. Quoted fields are supported. This preview runs in your browser; use the Python CLI for authoritative reproducible checks.</p>
-<label for="csv">Catalog CSV</label>
-<textarea id="csv">title,release,isrc,upc
+:root{--ink:#0b0b0b;--paper:#f5f3ef;--signal:#fa290e;--metal:#a5a29d;--line:#383736;
+  --mono:ui-monospace,SFMono-Regular,Consolas,monospace;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ink);color:var(--paper);font:16px/1.5 system-ui,sans-serif}
+main{max-width:1100px;margin:auto;padding:0 clamp(16px,4vw,44px) 40px}
+nav,footer,.row,.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav,footer{font:13px var(--mono);padding:22px 0;border-bottom:1px solid var(--line)}
+nav>a{font-weight:bold;letter-spacing:.08em;text-decoration:none}
+nav>a:before{content:"";display:inline-block;width:10px;height:10px;margin-right:10px;background:var(--signal)}
+a{color:inherit;text-underline-offset:4px}
+a:hover{color:#ff927e}
+h1{font-size:clamp(36px,6vw,74px);letter-spacing:-.06em;line-height:1;margin:36px 0 14px}
+p{margin:8px 0;color:#c4c1bb;max-width:74ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:28px;margin:30px 0}
+section{min-width:0;border-top:2px solid var(--paper);padding-top:14px}
+h2{font-size:18px;margin:0;letter-spacing:-.03em}
+small,.meta{font:12px/1.5 var(--mono);color:var(--metal)}
+textarea{display:block;resize:vertical;width:100%;background:#151515;color:var(--paper);border:1px solid #51504c;
+  border-radius:4px;padding:14px;font:14px/1.65 var(--mono);height:235px;margin:12px 0;tab-size:3}
+.actions{justify-content:flex-start;gap:8px;margin-top:14px}
+button{min-height:42px;padding:9px 13px;border:1px solid #656460;border-radius:4px;background:transparent;
+  color:var(--paper);font:600 14px system-ui;cursor:pointer}
+button:hover:enabled{background:#292826}
+button.primary,button.primary:hover{background:var(--paper);color:var(--ink)}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #ffc19f;outline-offset:3px}
+#summary{display:block;font-weight:650;font-size:21px;letter-spacing:-.035em;margin-top:14px}
+ul{padding:0;list-style:none;margin:10px 0;max-height:395px;overflow:auto}
+li{border-top:1px solid var(--line);padding:12px 0;font-size:15px;overflow-wrap:anywhere;white-space:pre-wrap}
+.error{color:#ffa08e}.review{color:#f1d699}
+footer{border-top:1px solid var(--line);border-bottom:0;margin-top:28px;line-height:1.7}
+@media(max-width:760px){.grid{grid-template-columns:1fr}textarea{height:190px;font-size:16px}h1{margin-top:26px}}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Project">
+  <a href="https://neurokai.github.io/">NEUROKAI</a>
+  <span>Quick guide · <a href="https://github.com/NeuroKai/music-catalog-toolkit/blob/main/docs/quickstart.md#english">EN</a>
+    / <a lang="pt-BR" href="https://github.com/NeuroKai/music-catalog-toolkit/blob/main/docs/quickstart.md#português">PT</a>
+    / <a lang="es" href="https://github.com/NeuroKai/music-catalog-toolkit/blob/main/docs/quickstart.md#español">ES</a></span>
+</nav>
+<h1>Music Catalog Validator</h1>
+<p>Catch invalid barcodes, missing identifiers and release conflicts before delivery. Try a synthetic example or open a CSV. Your data stays in this browser.</p>
+<div class="grid">
+<section>
+  <div class="row"><h2><label for="csv">Catalog CSV</label></h2><span class="meta">01 / INPUT</span></div>
+  <div class="actions">
+    <button id="open">Open CSV</button><input type="file" id="file" accept=".csv,.tsv,.txt,text/csv" hidden>
+    <button id="demo">Error example</button><button id="clean">Clean example</button>
+  </div>
+  <textarea id="csv" aria-describedby="hint" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" wrap="off">title,release,isrc,upc
 Midnight Signal,Neon Rivers,USRC12600001,036000291452
 River Static,Neon Rivers,USRC12600002,036000291452
+Midnight Signal (Acoustic),Neon Rivers Deluxe,USRC12600001,5901234123457
 Broken Barcode,Glass Cities,USRC12600003,036000291453
 No Identifier,Glass Cities,,</textarea>
-<button onclick="run()">Validate catalog</button>
-<ul id="out" aria-live="polite"></ul>
-<p class="note">A UPC identifies a release, an ISRC identifies a recording. Tracks of one release legitimately share a UPC. Part of <a href="https://github.com/NeuroKai/music-catalog-toolkit">music-catalog-toolkit</a> by NeuroKai, open intelligence for the music industry.</p>
+  <template id="sample">Track Title;Album;Product ID;ISRC;Barcode
+"First Light; Studio";Paper Sun;demo-01;ZZ-AAA-26-00001;036000291452
+"First Light ""Live""";Paper Sun;demo-01;ZZ-AAA-26-00002;036000291452</template>
+  <small id="hint">UTF-8 · comma, semicolon or tab · ISRC and UPC/EAN required.<br>
+    <a href="https://github.com/NeuroKai/music-catalog-toolkit/blob/main/docs/rules.md#input">Accepted headers</a> · Use the CLI above 2 million characters.</small>
+  <div class="actions">
+    <button class="primary" id="validate">Validate</button><button id="clear">Clear</button>
+  </div>
+</section>
+<section>
+  <div class="row"><h2>Validation report</h2><span class="meta">02 / OUTPUT</span></div>
+  <div id="summary" role="status" aria-live="polite"></div>
+  <ul id="out" aria-label="Findings" tabindex="0"></ul>
+  <button id="save" disabled>Download JSON</button>
+  <p><small>Reports may contain titles and identifiers. Keep private data off public issue trackers.</small></p>
+</section>
+</div>
+<p>Tracks on one release can share a barcode. A recording can appear on several releases with the same ISRC. Review those matches before changing them.</p>
+<p><small>Checks cover format and consistency. They cannot verify ownership, registration or delivery.</small></p>
+<footer>
+  <a href="https://github.com/NeuroKai/music-catalog-toolkit">Source &amp; Python CLI</a>
+  <a href="https://github.com/NeuroKai/music-catalog-toolkit/issues/4">Share a synthetic test result</a>
+  <a href="https://github.com/NeuroKai/music-catalog-toolkit/blob/main/docs/rules.md">Validation rules</a>
+</footer>
+</main>
 <script>
+
 const DELIMITERS = [",", ";", "\t"];
 const ALIASES = {
   title: ["title", "track", "track title", "song"],
@@ -181,12 +254,91 @@ function checkCatalog(raw) {
   }
   return results;
 }
-function run(){
- const target=document.getElementById("out");
- target.replaceChildren();
- try{const findings=checkCatalog(document.getElementById("csv").value);
- for(const f of (findings.length?findings:[{severity:"",message:"No observed validation issues."}])){const li=document.createElement("li");li.className=f.severity;li.textContent=(f.severity?"["+f.severity+"] ":"")+f.message;target.appendChild(li);}
- }catch(e){const li=document.createElement("li");li.className="error";li.textContent=e.message;target.appendChild(li)}
+
+const byId = id => document.getElementById(id);
+const input = byId("csv"), output = byId("out"), summary = byId("summary"), save = byId("save");
+let report = null;
+let revision = 0;
+
+function invalidate(message) {
+  revision++;
+  report = null;
+  output.replaceChildren();
+  summary.textContent = message;
+  save.disabled = true;
 }
+
+function run() {
+  invalidate("");
+  try {
+    report = checkCatalog(input.value);
+  } catch (error) {
+    summary.textContent = error.message;
+    return;
+  }
+  const errors = report.filter(item => item.severity === "error").length;
+  const reviews = report.length - errors;
+  const count = (n, word) => n + " " + word + (n === 1 ? "" : "s");
+  summary.textContent = count(errors, "error") + " · " + count(reviews, "review");
+  // Keep the DOM small even when every row has multiple findings.
+  for (const item of report.slice(0, 100)) {
+    const li = document.createElement("li");
+    li.className = item.severity;
+    li.textContent = "[" + item.severity + "] " + item.message;
+    output.appendChild(li);
+  }
+  if (report.length > 100) summary.textContent += " · Showing first 100. Download JSON for all findings.";
+  save.disabled = false;
+}
+</script>
+<script>
+function loadExample(value) {
+  input.value = value;
+  run();
+}
+input.oninput = () => invalidate("Edited. Validate to refresh the report.");
+byId("validate").onclick = run;
+byId("demo").onclick = () => loadExample(input.defaultValue);
+byId("clean").onclick = () => loadExample(byId("sample").content.textContent);
+byId("clear").onclick = () => {
+  input.value = "";
+  invalidate("Paste a catalog or choose an example.");
+  input.focus();
+};
+byId("open").onclick = () => byId("file").click();
+byId("file").onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+  invalidate("Reading file locally…");
+  const pending = revision;
+  if (file.size > 6000003) {
+    invalidate("File too large. Use the Python CLI.");
+    return;
+  }
+  try {
+    const bytes = await file.arrayBuffer();
+    if (revision !== pending) return;
+    const text = new TextDecoder("utf-8", {fatal: true}).decode(bytes);
+    if (text.length > 2000000) {
+      invalidate("File too large. Use the Python CLI.");
+      return;
+    }
+    loadExample(text);
+  } catch {
+    if (revision === pending) invalidate("Could not read this file. Choose a UTF-8 CSV.");
+  }
+};
+save.onclick = () => {
+  if (report === null) return;
+  const blob = new Blob([JSON.stringify(report, null, 2) + "\n"], {type: "application/json"});
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(blob);
+  link.download = "catalog-report.json";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
+};
 run();
-</script></main></body></html>
+</script>
+</body>
+</html>

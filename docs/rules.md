@@ -28,6 +28,22 @@ alias per field. Keep barcodes as text so leading zeros are not lost. Provide a
 complete release ID column if different releases may share a title. A present
 but empty release ID is unknown, not a fallback to release title.
 
+### Example with aliases
+
+The [semicolon example](../examples/catalog-demo-semicolon.csv) covers every
+column group with one header per field.
+
+```csv
+Track Title;Album;Product ID;ISRC;Barcode
+"First Light; Studio";Paper Sun;demo-01;ZZ-AAA-26-00001;036000291452
+```
+
+Here `Track Title` supplies the recording title, `Album` the release title,
+`Product ID` the release identity, `ISRC` the recording identifier and
+`Barcode` the UPC. Rename `track_isrc` to `isrc` before use. Unrecognized
+headers are ignored, so a file with only `track_isrc` and `upc` is missing
+the required ISRC column.
+
 ## Findings
 
 | Severity | Rule |

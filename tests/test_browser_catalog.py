@@ -19,7 +19,7 @@ const output = {
 };
 const csv = { value: fs.readFileSync(process.argv[1], 'utf8') };
 const document = {
-  getElementById(id) { return id === 'out' ? output : csv; },
+  getElementById(id) { return {out: output, csv, summary: {}, save: {}}[id]; },
   createElement(tag) {
     assert.equal(tag, 'li');
     return { set innerHTML(_) { throw new Error('Findings must be text'); } };
@@ -29,6 +29,7 @@ const context = { document, output, csv };
 vm.createContext(context);
 const script = fs.readFileSync('docs/index.html', 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
 vm.runInContext(script, context);
+vm.runInContext('run()', context);
 const result = vm.runInContext(
   'JSON.stringify({findings: checkCatalog(csv.value), visible: output.items.map(node => node.textContent)})',
   context
@@ -70,6 +71,25 @@ class BrowserCatalogTests(unittest.TestCase):
                 other = delimiter.join(["Track B", "Album", "USRC12600002", "036000291452"])
                 results, _ = self.check_both("\ufeff\r\n" + header + "\r\n" + record + "\r\n" + other, 0)
                 self.assertEqual(results, [])
+
+    def test_shipped_catalogs_and_aliases(self):
+        examples = ROOT / "examples"
+        expected = json.loads((examples / "catalog-demo.report.json").read_text(encoding="utf-8"))
+        for name, status, findings in (
+            ("catalog-demo.csv", 1, expected),
+            ("catalog-demo-semicolon.csv", 0, []),
+        ):
+            with self.subTest(name=name):
+                data = (examples / name).read_text(encoding="utf-8")
+                actual, _ = self.check_both(data, status)
+                self.assertEqual(actual, findings)
+                self.assertIn(data.rstrip(), (ROOT / "docs/index.html").read_text(encoding="utf-8"))
+        data = (examples / "catalog-demo-semicolon.csv").read_text(encoding="utf-8")
+        conflict, _ = self.check_both(data.replace("demo-01", "demo-02", 1), 1)
+        self.assertEqual(len(conflict), 1)
+        self.assertIn("shared by different releases", conflict[0]["message"])
+        missing, _ = self.check_both(data.replace("ISRC", "track_isrc"), 1)
+        self.assertEqual(missing[0]["message"], "Missing required columns: isrc")
 
     def test_schema_and_bad_width(self):
         for data, message in (
