@@ -11,3 +11,32 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m unittest discover -s tests -v
+  catalog-action:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Check a valid catalog
+        uses: ./
+        id: clean
+        with:
+          catalog: examples/catalog-demo-semicolon.csv
+      - name: Check a catalog with known findings
+        uses: ./
+        id: findings
+        continue-on-error: true
+        with:
+          catalog: examples/catalog-demo.csv
+      - name: Verify results of both action calls
+        env:
+          CLEAN_ERRORS: ${{ steps.clean.outputs.errors }}
+          CLEAN_REVIEWS: ${{ steps.clean.outputs.reviews }}
+          RESULT: ${{ steps.findings.outcome }}
+          ERRORS: ${{ steps.findings.outputs.errors }}
+          REVIEWS: ${{ steps.findings.outputs.reviews }}
+        run: |
+          test "$CLEAN_ERRORS:$CLEAN_REVIEWS" = "0:0"
+          test "$RESULT:$ERRORS:$REVIEWS" = "failure:3:1"

@@ -69,6 +69,20 @@ Exit codes: 0 for no errors (review notes may remain), 1 for errors, 2 for inval
 
 See the [validation rules and output examples](docs/rules.md) and [synthetic benchmark](docs/benchmark.md).
 
+## Check a catalog in CI
+
+Use the [composite action](action.yml) after checkout on a Linux runner with Python 3.9+ and Bash. Replace `REVIEWED_COMMIT_SHA` with a full reviewed commit from this repository containing the action. Set `catalog` to a workspace-relative path. No package installation is required.
+
+```yaml
+- name: Check catalog
+  id: catalog
+  uses: NeuroKai/music-catalog-toolkit@REVIEWED_COMMIT_SHA
+  with:
+    catalog: examples/catalog.csv
+```
+
+The step returns `errors` and `reviews` counts. Errors fail the check. Review-only reports pass. Invalid paths, unreadable CSV and files over 16 MiB fail without counts. The checker logs aggregate counts only. Runner logs can include the configured path. Use only approved data on your runner, keep confidential exports out of public repositories and inspect detailed findings locally. See the [executable example](.github/workflows/tests.yml) for both outcomes.
+
 ## Help validate the toolkit
 
 Run the [synthetic catalog example](examples/catalog-demo.csv) using the CLI. If the results differ from your expectations, open an issue describing the input, expected output, actual output and version. Do not upload real catalog data or confidential identifiers. Independent testing and reproducible reports are welcome. See the [independent verification checklist](docs/independent-verification.md).
