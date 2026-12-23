@@ -23,11 +23,28 @@ async function verify() {
   try {
     expect(doc.documentElement.scrollWidth <= frame.clientWidth, 'Horizontal overflow');
     expect(summary() === '3 errors · 1 review', 'Initial demo');
+    const select = frame.contentWindow.selectLanguage;
+    const original = get('csv').value;
+    for (const [lang, name, totals, error] of [
+      ['pt', 'Exemplo válido', '3 erros · 1 revisão', 'UPC inválido'],
+      ['es', 'Ejemplo válido', '3 errores · 1 revisión', 'UPC inválido'],
+      ['en', 'Clean example', '3 errors · 1 review', 'invalid UPC'],
+    ]) {
+      select(lang);
+      expect(get('clean').textContent === name, 'Translated sample button');
+      expect(get('csv').value === original, 'Catalog changed on language selection');
+      expect(summary() === totals && get('out').textContent.includes(error), 'Localized report');
+      expect(doc.documentElement.scrollWidth <= frame.clientWidth, 'Localized overflow');
+    }
+    expect(get('offline').getAttribute('href') === './index.html', 'Offline source must be static');
     get('clean').click();
     expect(summary() === '0 errors · 0 reviews', 'Clean demo');
     get('csv').value = get('csv').value.replace('demo-01', 'demo-02');
     get('csv').dispatchEvent(new Event('input'));
     expect(get('save').disabled, 'Stale report');
+    select('es');
+    expect(get('save').disabled, 'Language selection must not revive an edited report');
+    select('en');
     get('validate').click();
     expect(summary() === '1 error · 0 reviews', 'Release conflict');
     get('clear').click();
@@ -38,8 +55,11 @@ async function verify() {
     let blob;
     frame.contentWindow.URL.createObjectURL = data => { blob = data; return 'about:blank'; };
     frame.contentWindow.HTMLAnchorElement.prototype.click = () => {};
+    select('pt');
     get('save').click();
-    expect(JSON.parse(await blob.text()).length === 160, 'Full JSON export');
+    const data = JSON.parse(await blob.text());
+    expect(data.length === 160 && data[0].message === 'row 2: missing UPC', 'Full English export');
+    select('en');
     const invalid = new File([new Uint8Array([255])], 'invalid.csv');
     await get('file').onchange({target: {files: [invalid]}});
     expect(get('save').disabled && summary().includes('UTF-8'), 'Invalid encoding');
