@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "Music Catalog Toolkit"
+authors:
+  - name: "NeuroKai"
+repository-code: "https://github.com/NeuroKai/music-catalog-toolkit"
+url: "https://neurokai.github.io/music-catalog-toolkit/"
+license: MIT
+version: 0.2.1

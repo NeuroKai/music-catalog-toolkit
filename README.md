@@ -4,6 +4,8 @@
 
 **Open-source music metadata validator for artists, record labels and distributors.**
 
+[![PyPI](https://img.shields.io/pypi/v/music-catalog-toolkit)](https://pypi.org/project/music-catalog-toolkit/) [![CI](https://github.com/NeuroKai/music-catalog-toolkit/actions/workflows/tests.yml/badge.svg)](https://github.com/NeuroKai/music-catalog-toolkit/actions/workflows/tests.yml)
+
 [Try the browser preview](https://neurokai.github.io/music-catalog-toolkit/) · [Latest releases](https://github.com/NeuroKai/music-catalog-toolkit/releases) · [CI results](https://github.com/NeuroKai/music-catalog-toolkit/actions) · [Report an issue](https://github.com/NeuroKai/music-catalog-toolkit/issues)
 
 No account is needed for the browser preview. Start with the included synthetic example. The browser preview supports quoted fields and common delimiters; use the Python CLI for reproducible full catalog checks.

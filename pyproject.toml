@@ -4,24 +4,31 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "music-catalog-toolkit"
-version = "0.2.0"
+version = "0.2.1"
 description = "Open tools for music metadata and catalog infrastructure: ISRC/UPC validation, context-aware catalog checks, royalty splits."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.9"
 authors = [{ name = "NeuroKai" }]
-keywords = ["music", "metadata", "isrc", "upc", "catalog", "royalties"]
+keywords = ["music", "metadata", "isrc", "upc", "ean", "catalog", "royalties", "music-business", "validation"]
 classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
   "Programming Language :: Python :: 3",
   "Topic :: Multimedia :: Sound/Audio",
+  "Topic :: Software Development :: Libraries :: Python Modules",
 ]
 
 [project.scripts]
 music-catalog-check = "catalog_check:main"
 
 [project.urls]
-Homepage = "https://github.com/NeuroKai/music-catalog-toolkit"
+Homepage = "https://neurokai.github.io/music-catalog-toolkit/"
+Repository = "https://github.com/NeuroKai/music-catalog-toolkit"
+Issues = "https://github.com/NeuroKai/music-catalog-toolkit/issues"
+Changelog = "https://github.com/NeuroKai/music-catalog-toolkit/blob/main/CHANGELOG.md"
 
 [tool.setuptools]
 py-modules = ["isrc", "upc", "royalty", "catalog_check"]
