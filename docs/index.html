@@ -22,6 +22,12 @@ nav>a{font-weight:bold;letter-spacing:.08em;text-decoration:none}
 nav>a:before{content:"";display:inline-block;width:10px;height:10px;margin-right:10px;background:var(--signal)}
 a{color:inherit;text-underline-offset:4px}
 a:hover{color:#ff927e}
+.languages{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.languages a{display:inline-block;padding:9px 11px;text-decoration:none;border:1px solid transparent;border-radius:4px}
+.languages a[aria-current]{background:var(--paper);color:var(--ink)}
+.languages a:hover{border-color:var(--metal)}
+.extra{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin-top:20px}
+.extra [hidden]{display:none}
 h1{font-size:clamp(36px,6vw,74px);letter-spacing:-.06em;line-height:1;margin:36px 0 14px}
 p{margin:8px 0;color:#c4c1bb;max-width:74ch}
 .grid{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:28px;margin:30px 0}
@@ -47,20 +53,22 @@ footer{border-top:1px solid var(--line);border-bottom:0;margin-top:28px;line-hei
 </head>
 <body>
 <main>
-<nav aria-label="Project">
+<nav aria-label="NeuroKai">
   <a href="https://neurokai.github.io/">NEUROKAI</a>
-  <span>Quick guide · <a href="https://github.com/NeuroKai/music-catalog-toolkit/blob/main/docs/quickstart.md#english">EN</a>
-    / <a lang="pt-BR" href="https://github.com/NeuroKai/music-catalog-toolkit/blob/main/docs/quickstart.md#português">PT</a>
-    / <a lang="es" href="https://github.com/NeuroKai/music-catalog-toolkit/blob/main/docs/quickstart.md#español">ES</a></span>
+  <div class="languages" aria-label="Language / Idioma">
+    <a href="#en" lang="en" aria-current="true">English</a>
+    <a href="#pt" lang="pt-BR">Português</a>
+    <a href="#es" lang="es">Español</a>
+  </div>
 </nav>
-<h1>Music Catalog Validator</h1>
-<p>Catch invalid barcodes, missing identifiers and release conflicts before delivery. Try a synthetic example or open a CSV. Your data stays in this browser.</p>
+<h1 data-copy="0">Music Catalog Validator</h1>
+<p data-copy="1">Catch invalid barcodes, missing identifiers and release conflicts before delivery. Try a synthetic example or open a CSV. Your data stays in this browser.</p>
 <div class="grid">
 <section>
-  <div class="row"><h2><label for="csv">Catalog CSV</label></h2><span class="meta">01 / INPUT</span></div>
+  <div class="row"><h2><label for="csv" data-copy="2">Catalog CSV</label></h2><span class="meta" data-copy="3">01 / INPUT</span></div>
   <div class="actions">
-    <button id="open">Open CSV</button><input type="file" id="file" accept=".csv,.tsv,.txt,text/csv" hidden>
-    <button id="demo">Error example</button><button id="clean">Clean example</button>
+    <button id="open" data-copy="4">Open CSV</button><input type="file" id="file" accept=".csv,.tsv,.txt,text/csv" hidden>
+    <button id="demo" data-copy="5">Error example</button><button id="clean" data-copy="6">Clean example</button>
   </div>
   <textarea id="csv" aria-describedby="hint" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" wrap="off">title,release,isrc,upc
 Midnight Signal,Neon Rivers,USRC12600001,036000291452
@@ -71,30 +79,39 @@ No Identifier,Glass Cities,,</textarea>
   <template id="sample">Track Title;Album;Product ID;ISRC;Barcode
 "First Light; Studio";Paper Sun;demo-01;ZZ-AAA-26-00001;036000291452
 "First Light ""Live""";Paper Sun;demo-01;ZZ-AAA-26-00002;036000291452</template>
-  <small id="hint">UTF-8 · comma, semicolon or tab · ISRC and UPC/EAN required.<br>
-    <a href="https://github.com/NeuroKai/music-catalog-toolkit/blob/main/docs/rules.md#input">Accepted headers</a> · Use the CLI above 2 million characters.</small>
+  <small id="hint"><span data-copy="7">UTF-8 · comma, semicolon or tab · ISRC and UPC/EAN required.</span><br>
+    <a href="https://github.com/NeuroKai/music-catalog-toolkit/blob/main/docs/rules.md#input" data-copy="8">Accepted headers</a> · <span data-copy="9">Use the CLI above 2 million characters.</span></small>
   <div class="actions">
-    <button class="primary" id="validate">Validate</button><button id="clear">Clear</button>
+    <button class="primary" id="validate" data-copy="10">Validate</button><button id="clear" data-copy="11">Clear</button>
   </div>
 </section>
 <section>
-  <div class="row"><h2>Validation report</h2><span class="meta">02 / OUTPUT</span></div>
+  <div class="row"><h2 data-copy="12">Validation report</h2><span class="meta" data-copy="13">02 / OUTPUT</span></div>
   <div id="summary" role="status" aria-live="polite"></div>
   <ul id="out" aria-label="Findings" tabindex="0"></ul>
-  <button id="save" disabled>Download JSON</button>
-  <p><small>Reports may contain titles and identifiers. Keep private data off public issue trackers.</small></p>
+  <button id="save" disabled data-copy="14">Download JSON</button>
+  <p><small data-copy="15">JSON reports use English and may contain titles and identifiers. Keep private data off public issue trackers.</small></p>
 </section>
 </div>
-<p>Tracks on one release can share a barcode. A recording can appear on several releases with the same ISRC. Review those matches before changing them.</p>
-<p><small>Checks cover format and consistency. They cannot verify ownership, registration or delivery.</small></p>
+<p data-copy="16">Tracks on one release can share a barcode. A recording can appear on several releases with the same ISRC. Review those matches before changing them.</p>
+<p><small data-copy="17">Checks cover format and consistency. They cannot verify ownership, registration or delivery.</small></p>
+<div class="extra">
+  <a id="guide" href="https://github.com/NeuroKai/music-catalog-toolkit/blob/main/docs/quickstart.md#english" data-copy="21">Quick guide</a>
+  <a id="offline" href="./index.html" download="music-catalog-validator.html" data-copy="22">Download offline validator</a>
+  <a href="https://neurokai.github.io/catalog-checks/catalog.csv" data-copy="23">Sample CSV</a>
+</div>
 <footer>
-  <a href="https://github.com/NeuroKai/music-catalog-toolkit">Source &amp; Python CLI</a>
-  <a href="https://github.com/NeuroKai/music-catalog-toolkit/issues/4">Share a synthetic test result</a>
-  <a href="https://github.com/NeuroKai/music-catalog-toolkit/blob/main/docs/rules.md">Validation rules</a>
+  <a href="https://github.com/NeuroKai/music-catalog-toolkit" data-copy="18">Source &amp; Python CLI</a>
+  <a href="https://github.com/NeuroKai/music-catalog-toolkit/issues/4" data-copy="19">Share a synthetic test result</a>
+  <a href="https://github.com/NeuroKai/music-catalog-toolkit/blob/main/docs/rules.md" data-copy="20">Validation rules</a>
 </footer>
 </main>
 <script>
 
+let locale = "en";
+function wording(en, pt, es) {
+  return locale === "pt" ? pt : locale === "es" ? es : en;
+}
 const DELIMITERS = [",", ";", "\t"];
 const ALIASES = {
   title: ["title", "track", "track title", "song"],
@@ -114,7 +131,7 @@ function* parseCSV(raw, delimiter) {
   let row = [], field = "", quoted = false, closed = false;
   const endField = () => {
     if (field.length > 131072 && Array.from(field).length > 131072) {
-      throw new Error("CSV field is too long.");
+      throw new Error(wording("CSV field is too long.", "Campo CSV muito longo.", "Campo CSV demasiado largo."));
     }
     row.push(field);
     field = "";
@@ -135,11 +152,11 @@ function* parseCSV(raw, delimiter) {
       row = [];
       continue;
     }
-    if (closed) throw new Error("Unexpected character after quoted CSV field.");
+    if (closed) throw new Error(wording("Unexpected character after quoted CSV field.", "Caractere inesperado após um campo entre aspas.", "Carácter inesperado después de un campo entre comillas."));
     if (ch === '"' && !field) quoted = true;
     else field += ch;
   }
-  if (quoted) throw new Error("Unclosed quoted CSV field.");
+  if (quoted) throw new Error(wording("Unclosed quoted CSV field.", "Campo CSV com aspas abertas.", "Campo CSV con comillas sin cerrar."));
   if (row.length || field || closed) { endField(); yield row; }
 }
 
@@ -174,9 +191,16 @@ function compareText(left, right) {
   return a.length - b.length;
 }
 
-function checkCatalog(raw) {
+// Keep the exported English JSON identical to the CLI. Translate only the
+// visible rows from their original values, without parsing user-supplied text.
+function checkCatalog(raw, display = null) {
+  const results = [];
+  function emit(severity, message, pt, es) {
+    if (display && display.length < 100) display.push(wording(message, pt, es));
+    results.push({severity, message});
+  }
   if (raw.length > 2000000) {
-    throw new Error("Preview limit: 2 million characters. Use the Python CLI for large files.");
+    throw new Error(wording("Preview limit: 2 million characters. Use the Python CLI for large files.", "Limite de 2 milhões de caracteres. Use a linha de comando para arquivos maiores.", "Límite de 2 millones de caracteres. Usa la línea de comandos para archivos más grandes."));
   }
   raw = raw.replace(/^\uFEFF/, "");
   const candidates = [];
@@ -193,15 +217,22 @@ function checkCatalog(raw) {
   }
   candidates.sort((a, b) => b.requiredCount - a.requiredCount
     || b.recognizedCount - a.recognizedCount || b.header.length - a.header.length);
-  if (!candidates.length) throw new Error("Invalid CSV quoting in header");
+  if (!candidates.length) throw new Error(wording("Invalid CSV quoting in header", "Aspas inválidas no cabeçalho", "Comillas incorrectas en el encabezado"));
   const {delimiter, header, names} = candidates[0];
   const ambiguous = Object.keys(names).filter(key => names[key].length > 1);
   const missing = REQUIRED.filter(key => names[key].length === 0);
-  if (ambiguous.length) return [{severity: "error", message: "Ambiguous columns: " + ambiguous.join(", ")}];
-  if (missing.length) return [{severity: "error", message: "Missing required columns: " + missing.join(", ")}];
+  if (ambiguous.length) {
+    const names = ambiguous.join(", ");
+    emit("error", "Ambiguous columns: " + names, "Colunas ambíguas: " + names, "Columnas ambiguas: " + names);
+    return results;
+  }
+  if (missing.length) {
+    const names = missing.join(", ");
+    emit("error", "Missing required columns: " + names, "Faltam colunas obrigatórias: " + names, "Faltan columnas obligatorias: " + names);
+    return results;
+  }
 
-  const results = [], upcs = new Map(), isrcs = new Map();
-  const emit = (severity, message) => results.push({severity, message});
+  const upcs = new Map(), isrcs = new Map();
   const value = (record, key) => trim(record[names[key][0]] || "");
   const records = parseCSV(raw, delimiter);
   records.next();
@@ -209,14 +240,15 @@ function checkCatalog(raw) {
   for (const record of records) {
     number++;
     if (record.length !== header.length) {
-      emit("error", "Malformed CSV record " + number);
+      emit("error", "Malformed CSV record " + number, "Registro CSV inválido " + number, "Registro CSV inválido " + number);
       continue;
     }
     const rawTitle = value(record, "title"), title = rawTitle || ("row " + number);
+    const pt = rawTitle || ("linha " + number), es = rawTitle || ("fila " + number);
     const upc = value(record, "upc"), isrc = value(record, "isrc");
-    if (!upc) emit("error", title + ": missing UPC");
+    if (!upc) emit("error", title + ": missing UPC", pt + ": UPC ausente", es + ": falta UPC");
     else {
-      if (!validBarcode(upc)) emit("error", title + ": invalid UPC " + upc);
+      if (!validBarcode(upc)) emit("error", title + ": invalid UPC " + upc, pt + ": UPC inválido " + upc, es + ": UPC inválido " + upc);
       const group = upcs.get(upc) || {identities: new Set(), count: 0, incomplete: false};
       const identity = value(record, names.release_id.length ? "release_id" : "release");
       group.count++;
@@ -224,10 +256,10 @@ function checkCatalog(raw) {
       else group.incomplete = true;
       upcs.set(upc, group);
     }
-    if (!isrc) emit("error", title + ": missing ISRC");
+    if (!isrc) emit("error", title + ": missing ISRC", pt + ": ISRC ausente", es + ": falta ISRC");
     else {
       const key = normalizedIsrc(isrc);
-      if (!key) emit("error", title + ": invalid ISRC " + isrc);
+      if (!key) emit("error", title + ": invalid ISRC " + isrc, pt + ": ISRC inválido " + isrc, es + ": ISRC inválido " + isrc);
       else {
         const titles = isrcs.get(key) || [];
         titles.push(rawTitle || "(untitled)");
@@ -235,22 +267,33 @@ function checkCatalog(raw) {
       }
     }
   }
-  if (number === 1) emit("error", "Catalog contains no data rows");
+  if (number === 1) emit("error", "Catalog contains no data rows", "Catálogo sem linhas de dados", "Catálogo sin filas de datos");
   const upcKeys = [...upcs.keys()].sort(compareText);
   for (const upc of upcKeys) {
     const group = upcs.get(upc);
-    if (group.identities.size > 1) emit("error", "UPC " + upc + " shared by different releases: "
-      + [...group.identities].sort(compareText).join(", "));
+    if (group.identities.size > 1) {
+      const ids = [...group.identities].sort(compareText).join(", ");
+      emit("error", "UPC " + upc + " shared by different releases: " + ids,
+        "UPC " + upc + " em lançamentos diferentes: " + ids,
+        "UPC " + upc + " en lanzamientos distintos: " + ids);
+    }
   }
   for (const upc of upcKeys) {
     const group = upcs.get(upc);
     if (group.count > 1 && group.incomplete && validBarcode(upc)) emit("review",
-      "UPC " + upc + " appears on " + group.count + " rows with incomplete release identity; add a complete release_id column to verify");
+      "UPC " + upc + " appears on " + group.count + " rows with incomplete release identity; add a complete release_id column to verify",
+      "UPC " + upc + " em " + group.count + " linhas. Preencha release_id em todas para conferir.",
+      "UPC " + upc + " en " + group.count + " filas. Completa release_id en todas para comprobarlo.");
   }
   for (const isrc of [...isrcs.keys()].sort()) {
     const titles = isrcs.get(isrc);
-    if (titles.length > 1) emit("review", "ISRC " + isrc + " appears " + titles.length
-      + " times (" + titles.join(", ") + "); legitimate for the same recording on several releases, an error when the recordings differ");
+    if (titles.length > 1) {
+      const tracks = titles.join(", ");
+      emit("review", "ISRC " + isrc + " appears " + titles.length
+        + " times (" + tracks + "); legitimate for the same recording on several releases, an error when the recordings differ",
+        "ISRC " + isrc + " em " + titles.length + " faixas (" + tracks + "). Confira se é a mesma gravação.",
+        "ISRC " + isrc + " en " + titles.length + " pistas (" + tracks + "). Comprueba si es la misma grabación.");
+    }
   }
   return results;
 }
@@ -269,9 +312,10 @@ function invalidate(message) {
 }
 
 function run() {
+  const visible = [];
   invalidate("");
   try {
-    report = checkCatalog(input.value);
+    report = checkCatalog(input.value, visible);
   } catch (error) {
     summary.textContent = error.message;
     return;
@@ -279,30 +323,81 @@ function run() {
   const errors = report.filter(item => item.severity === "error").length;
   const reviews = report.length - errors;
   const count = (n, word) => n + " " + word + (n === 1 ? "" : "s");
-  summary.textContent = count(errors, "error") + " · " + count(reviews, "review");
+  summary.textContent = wording(
+    count(errors, "error") + " · " + count(reviews, "review"),
+    count(errors, "erro") + " · " + reviews + (reviews === 1 ? " revisão" : " revisões"),
+    errors + (errors === 1 ? " error" : " errores") + " · " + reviews + (reviews === 1 ? " revisión" : " revisiones")
+  );
   // Keep the DOM small even when every row has multiple findings.
-  for (const item of report.slice(0, 100)) {
+  for (const [i, item] of report.slice(0, 100).entries()) {
+    const label = item.severity === "error" ? wording("error", "erro", "error") : wording("review", "revisão", "revisión");
     const li = document.createElement("li");
     li.className = item.severity;
-    li.textContent = "[" + item.severity + "] " + item.message;
+    li.textContent = "[" + label + "] " + visible[i];
     output.appendChild(li);
   }
-  if (report.length > 100) summary.textContent += " · Showing first 100. Download JSON for all findings.";
+  if (report.length > 100) summary.textContent += wording(" · Showing first 100. Download JSON for all findings.", " · Exibindo os 100 primeiros itens. Baixe o JSON para ver todos.", " · Se muestran los primeros 100. Descarga el JSON para verlos todos.");
   save.disabled = false;
 }
 </script>
 <script>
+const translations = [
+  ["Validador de catálogo musical", "Validador de catálogo musical"],
+  ["Encontre códigos de barras inválidos, identificadores ausentes e conflitos entre lançamentos. Teste um exemplo fictício ou abra um CSV. Os dados ficam no navegador.", "Detecta códigos de barras inválidos, identificadores ausentes y conflictos entre lanzamientos. Prueba un ejemplo ficticio o abre un CSV. Los datos se quedan en el navegador."],
+  ["Catálogo em CSV", "Catálogo en CSV"],
+  ["01 / ENTRADA", "01 / ENTRADA"],
+  ["Abrir CSV", "Abrir CSV"],
+  ["Exemplo com erros", "Ejemplo con errores"],
+  ["Exemplo válido", "Ejemplo válido"],
+  ["UTF-8 · vírgula, ponto e vírgula ou tabulação · ISRC e UPC/EAN obrigatórios.", "UTF-8 · coma, punto y coma o tabulación · ISRC y UPC/EAN obligatorios."],
+  ["Colunas aceitas", "Columnas admitidas"],
+  ["Acima de 2 milhões de caracteres, use a linha de comando.", "Si superas los 2 millones de caracteres, usa la línea de comandos."],
+  ["Validar", "Validar"],
+  ["Limpar", "Borrar"],
+  ["Relatório de validação", "Informe de validación"],
+  ["02 / RESULTADO", "02 / RESULTADO"],
+  ["Baixar JSON", "Descargar JSON"],
+  ["O JSON sai em inglês e pode conter títulos e identificadores. Evite publicar dados privados.", "El JSON se genera en inglés y puede contener títulos e identificadores. Evita publicar datos privados."],
+  ["Faixas do mesmo lançamento podem compartilhar um código de barras. A mesma gravação pode manter o ISRC em vários lançamentos. Confira essas ocorrências antes de fazer alterações.", "Las pistas de un mismo lanzamiento pueden compartir un código de barras. Una grabación puede conservar su ISRC en varios lanzamientos. Revisa las coincidencias antes de modificar los datos."],
+  ["A análise verifica formato e consistência. Não comprova titularidade, registro ou entrega.", "La validación comprueba el formato y la coherencia. No acredita titularidad, registro ni entrega."],
+  ["Código e ferramenta em Python", "Código y herramienta en Python"],
+  ["Relatar teste com dados fictícios", "Compartir una prueba con datos ficticios"],
+  ["Regras de validação", "Reglas de validación"],
+  ["Guia rápido", "Guía rápida"],
+  ["Baixar validador offline", "Descargar validador sin conexión"],
+  ["CSV de exemplo", "CSV de ejemplo"]
+];
+const originals = [...document.querySelectorAll("[data-copy]")].map(element => [element, element.textContent]);
+function selectLanguage(lang) {
+  locale = ["pt", "es"].includes(lang) ? lang : "en";
+  document.documentElement.lang = locale === "pt" ? "pt-BR" : locale;
+  for (const [element, en] of originals) {
+    element.textContent = wording(en, ...translations[Number(element.dataset.copy)]);
+  }
+  for (const anchor of document.querySelectorAll(".languages a")) {
+    if (anchor.hash === "#" + locale) anchor.setAttribute("aria-current", "true");
+    else anchor.removeAttribute("aria-current");
+  }
+  byId("guide").hash = wording("english", "português", "español");
+  output.setAttribute("aria-label", wording("Findings", "Ocorrências", "Resultados"));
+  if (report !== null) run();
+  else invalidate(wording("Validate to refresh the report.", "Valide para atualizar o relatório.", "Valida para actualizar el informe."));
+}
+window.addEventListener("hashchange", () => selectLanguage(location.hash.slice(1)));
+byId("offline").hidden = location.protocol === "file:";
+selectLanguage(location.hash.slice(1));
+
 function loadExample(value) {
   input.value = value;
   run();
 }
-input.oninput = () => invalidate("Edited. Validate to refresh the report.");
+input.oninput = () => invalidate(wording("Edited. Validate to refresh the report.", "Dados editados. Valide para atualizar o relatório.", "Datos editados. Valida para actualizar el informe."));
 byId("validate").onclick = run;
 byId("demo").onclick = () => loadExample(input.defaultValue);
 byId("clean").onclick = () => loadExample(byId("sample").content.textContent);
 byId("clear").onclick = () => {
   input.value = "";
-  invalidate("Paste a catalog or choose an example.");
+  invalidate(wording("Paste a catalog or choose an example.", "Cole um catálogo ou escolha um exemplo.", "Pega un catálogo o elige un ejemplo."));
   input.focus();
 };
 byId("open").onclick = () => byId("file").click();
@@ -310,10 +405,10 @@ byId("file").onchange = async event => {
   const file = event.target.files[0];
   event.target.value = "";
   if (!file) return;
-  invalidate("Reading file locally…");
+  invalidate(wording("Reading file locally…", "Lendo arquivo localmente…", "Leyendo el archivo localmente…"));
   const pending = revision;
   if (file.size > 6000003) {
-    invalidate("File too large. Use the Python CLI.");
+    invalidate(wording("File too large. Use the Python CLI.", "Arquivo muito grande. Use a linha de comando.", "Archivo demasiado grande. Usa la línea de comandos."));
     return;
   }
   try {
@@ -321,12 +416,12 @@ byId("file").onchange = async event => {
     if (revision !== pending) return;
     const text = new TextDecoder("utf-8", {fatal: true}).decode(bytes);
     if (text.length > 2000000) {
-      invalidate("File too large. Use the Python CLI.");
+      invalidate(wording("File too large. Use the Python CLI.", "Arquivo muito grande. Use a linha de comando.", "Archivo demasiado grande. Usa la línea de comandos."));
       return;
     }
     loadExample(text);
   } catch {
-    if (revision === pending) invalidate("Could not read this file. Choose a UTF-8 CSV.");
+    if (revision === pending) invalidate(wording("Could not read this file. Choose a UTF-8 CSV.", "Não foi possível abrir o arquivo. Escolha um CSV em UTF-8.", "No se pudo abrir el archivo. Elige un CSV en UTF-8."));
   }
 };
 save.onclick = () => {

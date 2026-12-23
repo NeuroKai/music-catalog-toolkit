@@ -30,6 +30,13 @@ vm.createContext(context);
 const script = fs.readFileSync('docs/index.html', 'utf8').match(/<script>([\s\S]*?)<\/script>/)[1];
 vm.runInContext(script, context);
 vm.runInContext('run()', context);
+const standard = vm.runInContext('JSON.stringify(report)', context);
+for (const lang of ['pt', 'es', 'en']) {
+  context.lang = lang;
+  vm.runInContext('locale = lang; run()', context);
+  assert.equal(vm.runInContext('JSON.stringify(report)', context), standard);
+  assert.ok(output.items.every(node => !node.textContent.endsWith('undefined')));
+}
 const result = vm.runInContext(
   'JSON.stringify({findings: checkCatalog(csv.value), visible: output.items.map(node => node.textContent)})',
   context

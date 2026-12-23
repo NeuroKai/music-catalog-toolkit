@@ -8,17 +8,23 @@
 2. Look at the repeated ISRC. The two titles suggest different recordings. Check the source before assigning a new code. The same recording on two releases can legitimately use one ISRC.
 3. Select **Clean example**. Both tracks share a release and its barcode. Expect zero findings. Try changing the second product ID to `demo-02` and validate again. Expect one conflicting-barcode error.
 
+Choose **Download offline validator** to save a standalone HTML file. Open it locally without an internet connection. Only the built-in examples are saved with the page. JSON reports stay in English across languages.
+
 ## Português
 
-1. Abra o [validador](https://neurokai.github.io/music-catalog-toolkit/) com o catálogo fictício. São **três erros e um alerta para revisão**. Um código de barras tem o dígito verificador incorreto. A última faixa está sem os dois identificadores.
+1. Abra o [validador](https://neurokai.github.io/music-catalog-toolkit/#pt) com o catálogo fictício. São **três erros e um alerta para revisão**. Um código de barras tem o dígito verificador incorreto. A última faixa está sem os dois identificadores.
 2. Confira o ISRC repetido. Os títulos sugerem gravações diferentes. Verifique a origem dos dados antes de atribuir outro código. A mesma gravação em dois lançamentos pode usar o mesmo ISRC.
-3. Selecione **Clean example**. As duas faixas pertencem ao mesmo lançamento e compartilham o código de barras. O resultado deve ficar zerado. Altere o segundo identificador de produto para `demo-02` e clique em **Validate**. Agora o validador deve indicar um conflito de código de barras.
+3. Selecione **Exemplo válido**. As duas faixas pertencem ao mesmo lançamento e compartilham o código de barras. O resultado deve ficar zerado. Altere o segundo identificador de produto para `demo-02` e clique em **Validar**. Agora o validador deve indicar um conflito de código de barras.
+
+Clique em **Baixar validador offline** e abra o arquivo HTML sem conexão. A página salva inclui apenas os exemplos fictícios. O relatório JSON continua em inglês.
 
 ## Español
 
-1. Abre el [validador](https://neurokai.github.io/music-catalog-toolkit/) con el catálogo ficticio. Verás **tres errores y un aviso para revisión**. Un código de barras tiene un dígito de control incorrecto. A la última pista le faltan los dos identificadores.
+1. Abre el [validador](https://neurokai.github.io/music-catalog-toolkit/#es) con el catálogo ficticio. Verás **tres errores y un aviso para revisión**. Un código de barras tiene un dígito de control incorrecto. A la última pista le faltan los dos identificadores.
 2. Revisa el ISRC repetido. Los títulos sugieren grabaciones diferentes. Comprueba el origen antes de asignar otro código. Una misma grabación en dos lanzamientos puede conservar su ISRC.
-3. Selecciona **Clean example**. Ambas pistas pertenecen al mismo lanzamiento y comparten código de barras. El resultado debe quedar en cero. Cambia el segundo identificador de producto a `demo-02` y pulsa **Validate**. Deberías ver un conflicto de código de barras.
+3. Selecciona **Ejemplo válido**. Ambas pistas pertenecen al mismo lanzamiento y comparten código de barras. El resultado debe quedar en cero. Cambia el segundo identificador de producto a `demo-02` y pulsa **Validar**. Deberías ver un conflicto de código de barras.
+
+Pulsa **Descargar validador sin conexión** y abre el archivo HTML sin internet. La página guardada solo incluye los ejemplos ficticios. El informe JSON se mantiene en inglés.
 
 ## Reproduce with the command line
 

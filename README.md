@@ -8,11 +8,15 @@
 
 [Try the browser preview](https://neurokai.github.io/music-catalog-toolkit/) · [Latest releases](https://github.com/NeuroKai/music-catalog-toolkit/releases) · [CI results](https://github.com/NeuroKai/music-catalog-toolkit/actions) · [Report an issue](https://github.com/NeuroKai/music-catalog-toolkit/issues)
 
+**Open the validator** · [English](https://neurokai.github.io/music-catalog-toolkit/#en) · [Português](https://neurokai.github.io/music-catalog-toolkit/#pt) · [Español](https://neurokai.github.io/music-catalog-toolkit/#es)
+
 ## Try a catalog in 60 seconds
 
 1. [Open the validator](https://neurokai.github.io/music-catalog-toolkit/). The built-in CSV has **3 errors and 1 review**. No account or installation required.
 2. Select **Clean example** to see why two tracks on the same release can share a barcode. Change one product ID and validate again to see the conflict.
 3. Open a UTF-8 CSV locally or paste rows. Download the JSON report for follow-up. Reports can contain titles and identifiers. Keep private reports local.
+
+For offline use, choose **Download offline validator** on the page. The standalone HTML file includes the validation engine and synthetic examples. Opening links to documentation still requires a connection. The interface and findings follow the selected language, while JSON exports always match the English CLI format.
 
 **Walkthrough** · [English](docs/quickstart.md#english) · [Português](docs/quickstart.md#português) · [Español](docs/quickstart.md#español) · [Supported column names](docs/rules.md#input)
 
