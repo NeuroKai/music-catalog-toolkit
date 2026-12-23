@@ -14,7 +14,7 @@ ALIASES = {
     "title": ("title", "track", "track title", "song"),
     "release": ("release", "album", "release title", "product"),
     "release_id": ("release_id", "release id", "product_id", "product id"),
-    "isrc": ("isrc",),
+    "isrc": ("isrc", "track_isrc"),
     "upc": ("upc", "ean", "barcode", "upc/ean"),
 }
 REQUIRED = ("isrc", "upc")
