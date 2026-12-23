@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The bundled migration auditor accepts the same ISRC headers as the standalone tool. Thanks to [Eljees](https://github.com/NeuroKai/music-catalog-guard/pull/3) for the upstream fix.
+- The live validator includes Portuguese and Spanish controls and findings, and a standalone download for offline checks. JSON messages remain in English.
 - The CLI, bundled checker and browser now accept `track_isrc` as an alias for `isrc`. Supplying both headers is an error even if their values agree. Thanks to [AAD0098](https://github.com/NeuroKai/music-catalog-toolkit/pull/17) for the contribution.
 
 ## v0.2.1
