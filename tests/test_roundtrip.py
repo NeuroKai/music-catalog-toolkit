@@ -41,6 +41,17 @@ for (const delimiter of [",", ";", "\t"]) {
   assert.deepEqual(compare("\ufeff" + quoted), ok);
 }
 assert.deepEqual(compare(sample), ok);
+assert.deepEqual(readCopy(Buffer.from(sample)), {values: ok, utf16: false});
+const tsv = sample.replace(/,/g, "\t");
+const marked = text => Buffer.from("\ufeff" + text, "utf16le");
+for (const encode of [marked, text => marked(text).swap16()]) {
+  assert.deepEqual(readCopy(encode(tsv)), {values: ok, utf16: true});
+  const lost = tsv.replace("0123456789012", "123456789012");
+  assert.deepEqual(readCopy(encode(lost)).values, ["same", "lost", "same", "same"]);
+  assert.throws(() => readCopy(encode(tsv).subarray(0, -1)), TypeError);
+}
+assert.equal(readCopy(Buffer.from(tsv, "utf16le")).values, null);
+assert.throws(() => readCopy(Uint8Array.of(255)), TypeError);
 assert.deepEqual(compare(sample.replace(/,0+/g, ",")), Array(4).fill("lost"));
 assert.deepEqual(compare(sample.replace("0123456789012","123456789012")), ["same","lost","same","same"]);
 for (const value of ["", "7.0", "07x", "<img>", "0007 ", "00007"])
@@ -69,12 +80,18 @@ async function verify() {
   expect(result() === "All six sample values match.", "original CSV");
   await load(sample.replace("0123456789012","123456789012"));
   expect(result() === "Some identifiers changed." && changes() === 1, "missing zero");
+  const unicode = new Uint8Array([255, 254, ...Array.from(sample, c => [c.charCodeAt(0), 0]).flat()]);
+  await load(unicode);
+  expect(result().includes("All six sample values match."), "UTF-16 sample");
   for (const lang of ["pt","es","en"]) {
     frame.contentWindow.location.hash = lang;
     frame.contentWindow.render();
     expect(doc.documentElement.scrollWidth <= frame.clientWidth, "overflow " + lang);
     expect(doc.documentElement.lang.startsWith(lang), "language " + lang);
+    expect(result().includes("UTF-16") && result().includes("UTF-8"), "encoding hint " + lang);
   }
+  await load(sample);
+  expect(!result().includes("UTF-16"), "stale encoding hint");
   await load(new Uint8Array([255]));
   expect(changes() === 0 && result().includes("UTF-8"), "invalid encoding");
 }
