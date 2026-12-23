@@ -26,6 +26,8 @@ For offline use, choose **Download offline validator** on the page. The standalo
 
 Export the fictional sample through your spreadsheet, then compare the saved copy locally. One barcode still passes its check digit after losing a zero. This test checks the exact text, including the release IDs. Use only the supplied sample.
 
+The spreadsheet comparison also accepts UTF-16 text with a byte order mark (BOM), including tab-separated exports. If you see a UTF-16 notice, export a UTF-8 copy before using the catalog validator or CLI.
+
 ## Which version should I use?
 
 | Need | Use |
