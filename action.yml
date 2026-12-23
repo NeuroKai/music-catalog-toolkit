@@ -1,0 +1,26 @@
+name: Music Catalog Toolkit
+description: Check ISRC, UPC/EAN and release conflicts in a CSV. Log aggregate counts only.
+author: NeuroKai
+branding:
+  icon: music
+  color: red
+inputs:
+  catalog:
+    description: Path to one UTF-8 CSV file relative to the checked-out workspace
+    required: true
+outputs:
+  errors:
+    description: Number of validation errors
+    value: ${{ steps.check.outputs.errors }}
+  reviews:
+    description: Number of findings that need review
+    value: ${{ steps.check.outputs.reviews }}
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      env:
+        CATALOG_FILE: ${{ inputs.catalog }}
+        TOOLKIT_ROOT: ${{ github.action_path }}
+      run: python3 -I "$TOOLKIT_ROOT/scripts/check_action.py"
