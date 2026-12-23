@@ -22,54 +22,164 @@ No Identifier,Glass Cities,,</textarea>
 <ul id="out" aria-live="polite"></ul>
 <p class="note">A UPC identifies a release, an ISRC identifies a recording. Tracks of one release legitimately share a UPC. Part of <a href="https://github.com/NeuroKai/music-catalog-toolkit">music-catalog-toolkit</a> by NeuroKai, open intelligence for the music industry.</p>
 <script>
+const DELIMITERS = [",", ";", "\t"];
+const ALIASES = {
+  title: ["title", "track", "track title", "song"],
+  release: ["release", "album", "release title", "product"],
+  release_id: ["release_id", "release id", "product_id", "product id"],
+  isrc: ["isrc"],
+  upc: ["upc", "ean", "barcode", "upc/ean"],
+};
+const REQUIRED = ["isrc", "upc"];
+// Match Python str.strip() and isrc.normalize_isrc() on spreadsheet whitespace.
+const SPACE = "[\\u0009-\\u000d\\u001c-\\u0020\\u0085\\u00a0\\u1680\\u2000-\\u200a\\u2028\\u2029\\u202f\\u205f\\u3000]";
+const trimPattern = new RegExp("^" + SPACE + "+|" + SPACE + "+$", "g");
+const isrcSpace = new RegExp(SPACE + "|-", "g");
+const trim = value => value.replace(trimPattern, "");
 
-const ALIASES={title:["title","track","track title","song"],release:["release","album","release title","product"],release_id:["release_id","release id","product_id","product id"],isrc:["isrc"],upc:["upc","ean","barcode","upc/ean"]};
-function parseCSV(raw,sep){
- const data=raw.replace(/^\uFEFF/,"");const rows=[];let row=[],field="",quoted=false,closed=false;
- const endField=()=>{row.push(field);field="";closed=false};
- const endRow=()=>{endField();if(row.some(x=>x!=="")||row.length>1)rows.push(row);row=[]};
- for(let i=0;i<data.length;i++){
-  const ch=data[i];
-  if(quoted){if(ch==='"'){if(data[i+1]==='"'){field+='"';i++;}else{quoted=false;closed=true;}}else{field+=ch}continue}
-  if(ch===sep){endField();continue}
-  if(ch==="\n"||ch==="\r"){if(ch==="\r"&&data[i+1]==="\n")i++;endRow();continue}
-  if(closed)throw new Error("Unexpected character after quoted CSV field.");
-  if(ch==='"'){if(field!=="")throw new Error("Unexpected quote in unquoted CSV field.");quoted=true;continue}
-  field+=ch;
- }
- if(quoted)throw new Error("Unclosed quoted CSV field.");
- if(row.length||field!==""||closed)endRow();
- return rows;
+function* parseCSV(raw, delimiter) {
+  let row = [], field = "", quoted = false, closed = false;
+  const endField = () => {
+    if (field.length > 131072 && Array.from(field).length > 131072) {
+      throw new Error("CSV field is too long.");
+    }
+    row.push(field);
+    field = "";
+    closed = false;
+  };
+  for (let i = 0; i < raw.length; i++) {
+    const ch = raw[i];
+    if (quoted) {
+      if (ch === '"' && raw[i + 1] === '"') { field += '"'; i++; }
+      else if (ch === '"') { quoted = false; closed = true; }
+      else { field += ch; }
+      continue;
+    }
+    if (ch === delimiter) { endField(); continue; }
+    if (ch === "\n" || ch === "\r") {
+      if (ch === "\r" && raw[i + 1] === "\n") i++;
+      if (row.length || field || closed) { endField(); yield row; }
+      row = [];
+      continue;
+    }
+    if (closed) throw new Error("Unexpected character after quoted CSV field.");
+    if (ch === '"' && !field) quoted = true;
+    else field += ch;
+  }
+  if (quoted) throw new Error("Unclosed quoted CSV field.");
+  if (row.length || field || closed) { endField(); yield row; }
 }
-function validIsrc(c){return /^[A-Z]{2}[A-Z0-9]{3}[0-9]{7}$/.test((c||"").replace(/[\s-]/g,"").toUpperCase())}
-function checkDigit(d){let t=0;[...d].reverse().forEach((ch,i)=>t+=Number(ch)*(i%2?1:3));return (10-t%10)%10}
-function validBarcode(c){return /^(?:[0-9]{12}|[0-9]{13})$/.test(c)&&checkDigit(c.slice(0,-1))===Number(c.slice(-1))}
-function checkCatalog(raw){
- if(raw.length>2000000)throw new Error("Preview limit: 2 million characters. Use the Python CLI for large files.");
- let rows=null,cols=null;
- for(const sep of [",",";","\t"]){
-  try{const candidate=parseCSV(raw,sep);if(!candidate.length)continue;
-   const head=candidate[0].map(s=>s.trim().toLowerCase());const c={};
-   for(const [k,aliases] of Object.entries(ALIASES)){const matches=head.map((v,i)=>aliases.includes(v)?i:-1).filter(i=>i>=0);if(matches.length>1)throw new Error("Ambiguous "+k+" header");if(matches.length)c[k]=matches[0]}
-   if(c.isrc!==undefined&&c.upc!==undefined){rows=candidate;cols=c;break}
-  }catch(_){continue}
- }
- if(!rows)throw new Error("Could not parse CSV with unambiguous ISRC and UPC/EAN headers.");
- const out=[],upcs=new Map(),isrcs=new Map();
- const emit=(severity,message)=>out.push({severity,message});
- if(rows.length<2){emit("error","Catalog contains no data rows");return out}
- const val=(row,key)=>cols[key]===undefined?"":(row[cols[key]]||"").trim();
- for(let i=1;i<rows.length;i++){
-  const r=rows[i];if(r.length!==rows[0].length){emit("error","Malformed CSV record "+(i+1));continue}
-  const t=val(r,"title")||("record "+(i+1)),u=val(r,"upc"),c=val(r,"isrc");
-  if(!u)emit("error",t+": missing UPC");else if(!validBarcode(u))emit("error",t+": invalid UPC "+u);
-  if(!c)emit("error",t+": missing ISRC");else if(!validIsrc(c))emit("error",t+": invalid ISRC "+c);
-  if(u){const group=upcs.get(u)||{releases:new Set(),count:0,unknown:0};group.count++;const identity=cols.release_id!==undefined?val(r,"release_id"):val(r,"release");if(identity)group.releases.add(identity);else group.unknown++;upcs.set(u,group)}
-  if(c&&validIsrc(c)){const normalized=c.replace(/[\s-]/g,"").toUpperCase();const group=isrcs.get(normalized)||[];group.push(t);isrcs.set(normalized,group)}
- }
- for(const [u,g] of upcs){if(g.releases.size>1)emit("error","UPC "+u+" shared by different releases: "+[...g.releases].sort().join(", "));if(g.count>1&&g.unknown&&validBarcode(u))emit("review","UPC "+u+" appears on "+g.count+" rows with incomplete release identity; add release_id to verify")}
- for(const [c,t] of isrcs){if(t.length>1)emit("review","ISRC "+c+" appears "+t.length+" times; legitimate for the same recording on several releases")}
- return out;
+
+function columns(header) {
+  const names = header.map(value => trim(value).toLowerCase());
+  return Object.fromEntries(Object.entries(ALIASES).map(([key, aliases]) => [
+    key, names.flatMap((name, i) => aliases.includes(name) ? [i] : []),
+  ]));
+}
+
+function normalizedIsrc(code) {
+  const cleaned = code.replace(isrcSpace, "");
+  return /^[A-Za-z]{2}[A-Za-z0-9]{3}[0-9]{7}$/.test(cleaned)
+    ? cleaned.toUpperCase() : null;
+}
+
+function validBarcode(code) {
+  if (!/^(?:[0-9]{12}|[0-9]{13})$/.test(code)) return false;
+  let sum = 0;
+  for (let i = code.length - 2; i >= 0; i--) {
+    sum += Number(code[i]) * ((code.length - 2 - i) % 2 === 0 ? 3 : 1);
+  }
+  return (10 - sum % 10) % 10 === Number(code[code.length - 1]);
+}
+
+function compareText(left, right) {
+  const a = Array.from(left), b = Array.from(right);
+  for (let i = 0; i < Math.min(a.length, b.length); i++) {
+    const order = a[i].codePointAt(0) - b[i].codePointAt(0);
+    if (order) return order;
+  }
+  return a.length - b.length;
+}
+
+function checkCatalog(raw) {
+  if (raw.length > 2000000) {
+    throw new Error("Preview limit: 2 million characters. Use the Python CLI for large files.");
+  }
+  raw = raw.replace(/^\uFEFF/, "");
+  const candidates = [];
+  for (const delimiter of DELIMITERS) {
+    let header;
+    try { header = parseCSV(raw, delimiter).next().value || []; }
+    catch (error) { continue; }
+    const names = columns(header);
+    candidates.push({
+      delimiter, header, names,
+      requiredCount: REQUIRED.filter(key => names[key].length).length,
+      recognizedCount: Object.values(names).filter(matches => matches.length).length,
+    });
+  }
+  candidates.sort((a, b) => b.requiredCount - a.requiredCount
+    || b.recognizedCount - a.recognizedCount || b.header.length - a.header.length);
+  if (!candidates.length) throw new Error("Invalid CSV quoting in header");
+  const {delimiter, header, names} = candidates[0];
+  const ambiguous = Object.keys(names).filter(key => names[key].length > 1);
+  const missing = REQUIRED.filter(key => names[key].length === 0);
+  if (ambiguous.length) return [{severity: "error", message: "Ambiguous columns: " + ambiguous.join(", ")}];
+  if (missing.length) return [{severity: "error", message: "Missing required columns: " + missing.join(", ")}];
+
+  const results = [], upcs = new Map(), isrcs = new Map();
+  const emit = (severity, message) => results.push({severity, message});
+  const value = (record, key) => trim(record[names[key][0]] || "");
+  const records = parseCSV(raw, delimiter);
+  records.next();
+  let number = 1;
+  for (const record of records) {
+    number++;
+    if (record.length !== header.length) {
+      emit("error", "Malformed CSV record " + number);
+      continue;
+    }
+    const rawTitle = value(record, "title"), title = rawTitle || ("row " + number);
+    const upc = value(record, "upc"), isrc = value(record, "isrc");
+    if (!upc) emit("error", title + ": missing UPC");
+    else {
+      if (!validBarcode(upc)) emit("error", title + ": invalid UPC " + upc);
+      const group = upcs.get(upc) || {identities: new Set(), count: 0, incomplete: false};
+      const identity = value(record, names.release_id.length ? "release_id" : "release");
+      group.count++;
+      if (identity) group.identities.add(identity);
+      else group.incomplete = true;
+      upcs.set(upc, group);
+    }
+    if (!isrc) emit("error", title + ": missing ISRC");
+    else {
+      const key = normalizedIsrc(isrc);
+      if (!key) emit("error", title + ": invalid ISRC " + isrc);
+      else {
+        const titles = isrcs.get(key) || [];
+        titles.push(rawTitle || "(untitled)");
+        isrcs.set(key, titles);
+      }
+    }
+  }
+  if (number === 1) emit("error", "Catalog contains no data rows");
+  const upcKeys = [...upcs.keys()].sort(compareText);
+  for (const upc of upcKeys) {
+    const group = upcs.get(upc);
+    if (group.identities.size > 1) emit("error", "UPC " + upc + " shared by different releases: "
+      + [...group.identities].sort(compareText).join(", "));
+  }
+  for (const upc of upcKeys) {
+    const group = upcs.get(upc);
+    if (group.count > 1 && group.incomplete && validBarcode(upc)) emit("review",
+      "UPC " + upc + " appears on " + group.count + " rows with incomplete release identity; add a complete release_id column to verify");
+  }
+  for (const isrc of [...isrcs.keys()].sort()) {
+    const titles = isrcs.get(isrc);
+    if (titles.length > 1) emit("review", "ISRC " + isrc + " appears " + titles.length
+      + " times (" + titles.join(", ") + "); legitimate for the same recording on several releases, an error when the recordings differ");
+  }
+  return results;
 }
 function run(){
  const target=document.getElementById("out");

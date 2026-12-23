@@ -1,0 +1,62 @@
+# Catalog validation rules
+
+The command and browser preview report the same ordered findings for inputs
+the preview can open. The CLI reads UTF-8 files with or without a BOM; the
+browser preview accepts pasted text up to 2 million UTF-16 code units. Use the
+CLI for larger catalogs. Neither validates rights, registration, distributor
+acceptance, nor whether links will carry across a migration.
+
+## Input
+
+Use comma, semicolon, or tab separators. Quoted fields may contain separators
+and newlines; use two double quotes for a literal double quote inside a quoted
+field. The first nonblank record is the header. Separator detection favors
+recognized headers (required fields first); separator ties use comma,
+semicolon, then tab. Physical blank lines are ignored. Record numbers count
+logical records, including the header, not embedded line breaks.
+
+| Column | Required | Accepted headers |
+| --- | --- | --- |
+| Track title | No | `title`, `track`, `track title`, `song` |
+| Release title | No | `release`, `album`, `release title`, `product` |
+| Release ID | No | `release_id`, `release id`, `product_id`, `product id` |
+| ISRC | Yes | `isrc` |
+| UPC / EAN | Yes | `upc`, `ean`, `barcode`, `upc/ean` |
+
+Headers are case-insensitive; headers and values are trimmed. Use only one
+alias per field. Keep barcodes as text so leading zeros are not lost. Provide a
+complete release ID column if different releases may share a title. A present
+but empty release ID is unknown, not a fallback to release title.
+
+## Findings
+
+| Severity | Rule |
+| --- | --- |
+| Error | Required identifier columns missing, duplicate aliases, or a header with no data records. |
+| Error | A record has a different number of fields from the header. Identifier checks skip that malformed record. |
+| Error | UPC/EAN is missing, is not 12 or 13 ASCII digits, or fails the check digit. |
+| Error | ISRC is missing or does not have two ASCII letters, three ASCII alphanumerics and seven ASCII digits after removing whitespace and hyphens. Lowercase ASCII letters are accepted. |
+| Error | The same trimmed UPC/EAN value occurs under more than one known release identity. Several tracks with the same release identity may legitimately share a barcode. |
+| Review | A valid barcode repeats and at least one of its release identities is missing. |
+| Review | A normalized ISRC repeats. It can be legitimate when multiple releases use the same recording. |
+
+Per-record findings appear first in input order. Conflicting UPCs, UPCs with
+incomplete identities, and repeated ISRCs are then grouped and sorted within
+each rule. The checker does not merge zero-padded variants of a barcode.
+
+## Reports and exit status
+
+[JSON example](../examples/catalog-demo.report.json) ·
+[CSV example](../examples/catalog-demo.report.csv) ·
+[Input](../examples/catalog-demo.csv)
+
+- JSON is an array of objects, each with `severity` (`error` or `review`) and
+  `message` (string). The corresponding CSV columns are `severity,message`.
+- Compare severities, not exact message text, when making gating decisions. A
+  clean report is an empty JSON array or CSV with a header only.
+- CSV messages starting with spreadsheet-control prefixes are escaped as text;
+  the preview renders all findings as text, not markup.
+- CLI exit code **0** means no errors (review findings may remain), **1** means
+  validation errors were reported, and **2** means the CLI could not read or
+  parse the input, or was invoked incorrectly. For exit 2, use standard error
+  rather than trying to parse a report from standard output.

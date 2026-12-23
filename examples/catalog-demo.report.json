@@ -1,0 +1,18 @@
+[
+  {
+    "severity": "error",
+    "message": "Broken Barcode: invalid UPC 036000291453"
+  },
+  {
+    "severity": "error",
+    "message": "No Identifier: missing UPC"
+  },
+  {
+    "severity": "error",
+    "message": "No Identifier: missing ISRC"
+  },
+  {
+    "severity": "review",
+    "message": "ISRC USRC12600001 appears 2 times (Midnight Signal, Midnight Signal (Acoustic)); legitimate for the same recording on several releases, an error when the recordings differ"
+  }
+]
