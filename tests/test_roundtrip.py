@@ -1,4 +1,5 @@
 """Exercise the exact sample served by the spreadsheet comparison page."""
+import errno
 import html
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -106,10 +107,25 @@ window.onload = async () => {
                 self.end_headers()
                 self.wfile.write(page)
 
-        with tempfile.TemporaryDirectory() as tmp, ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
+        # A browser helper may still be flushing the profile after the parent exits.
+        # Retry only directory cleanup, never the browser or its assertions.
+        def cleanup(profile):
+            deadline = time.monotonic() + 2
+            while True:
+                try:
+                    profile.cleanup()
+                    return
+                except OSError as exc:
+                    if exc.errno != errno.ENOTEMPTY or time.monotonic() >= deadline:
+                        raise
+                    time.sleep(0.1)
+
+        profile = tempfile.TemporaryDirectory()
+        self.addCleanup(cleanup, profile)
+        with ThreadingHTTPServer(("127.0.0.1", 0), Handler) as server:
             server.timeout = 0.2
             args = [BROWSER, "--headless", "--disable-background-networking",
-                    f"--user-data-dir={tmp}/profile", f"http://127.0.0.1:{server.server_port}/"]
+                    f"--user-data-dir={profile.name}/profile", f"http://127.0.0.1:{server.server_port}/"]
             with subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as browser:
                 try:
                     deadline = time.monotonic() + 30
