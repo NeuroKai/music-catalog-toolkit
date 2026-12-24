@@ -57,6 +57,31 @@ not confirm identifier ownership, assignment or acceptance by a distributor.
 
 ## Usage
 
+### Try the CLI without cloning
+
+If you have `uvx`, save the [two-track sample](https://neurokai.github.io/catalog-checks/catalog.csv) as `catalog.csv` and run this in the same folder. The first run can download the package into an isolated environment.
+
+```sh
+uvx --from music-catalog-toolkit==0.2.1 music-catalog-check catalog.csv --format json
+```
+
+Expect `[]` and exit 0. The package name follows `--from` because the command is named `music-catalog-check`. [Change one field to test a barcode conflict](docs/independent-verification.md#check-the-result).
+
+## Install
+
+Use a fresh Python 3.9+ virtual environment for repeated checks.
+
+```bash
+python -m pip install music-catalog-toolkit==0.2.1
+music-catalog-check --help
+```
+
+[Verify the installed package](docs/independent-verification.md) or [inspect the clean installation check](https://github.com/NeuroKai/music-catalog-toolkit/actions/workflows/verify-package.yml).
+
+### Run from a source checkout
+
+From the repository root, run these scripts directly or install the current source with `python -m pip install .` in a separate virtual environment.
+
 ```bash
 python3 catalog_check.py my_catalog.csv
 python3 -m doctest isrc.py upc.py royalty.py -v
@@ -64,20 +89,11 @@ python3 -m doctest isrc.py upc.py royalty.py -v
 
 No runtime dependencies. The test matrix covers Python 3.9 through 3.14.
 
-## Install
-
-```bash
-python -m pip install music-catalog-toolkit==0.2.1
-music-catalog-check --help
-```
-
-[Test the installed package without cloning](docs/independent-verification.md) or [inspect the clean installation check](https://github.com/NeuroKai/music-catalog-toolkit/actions/workflows/verify-package.yml). To try the latest source instead, run `python -m pip install .` in a separate virtual environment from the repository root. The sample files below are in the repository.
-
 ## Generate reports
 
 [Comma-separated demo](examples/catalog-demo.csv) · [Semicolon demo](examples/catalog-demo-semicolon.csv)
 
-The first two commands intentionally exit 1. The third prints `[]` and exits 0.
+Run these commands from the repository root with the CLI installed. The first two commands intentionally exit 1. The third prints `[]` and exits 0.
 
 ```bash
 music-catalog-check examples/catalog-demo.csv --format json
