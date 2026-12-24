@@ -1,4 +1,5 @@
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -36,6 +37,28 @@ class ReleaseReadinessTests(unittest.TestCase):
         for splits in ([("A", -1), ("B", 101)], [("A", 99.999)], [("A", float("nan"))], [("A", 50), ("A", 50)]):
             with self.assertRaises(ValueError):
                 split_revenue(100, splits)
+
+    def test_redirected_reports_preserve_unicode(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            catalog = Path(tmp) / "catalog.csv"
+            catalog.write_text(
+                "title,release_id,isrc,upc\n"
+                "Canção 月,single,ZZAAA2600001,036000291452\n"
+                "Canção 月,album,ZZAAA2600001,5901234123457\n",
+                encoding="utf-8",
+            )
+            for fmt in ("json", "csv", "text"):
+                with self.subTest(fmt=fmt):
+                    result = subprocess.run(
+                        [sys.executable, str(ROOT / "catalog_check.py"), str(catalog), "--format", fmt],
+                        env=dict(os.environ, PYTHONIOENCODING="cp1252"), capture_output=True,
+                    )
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    report = result.stdout.decode("utf-8")
+                    self.assertIn("Canção 月", report)
+                    self.assertIn("review", report)
+                    if fmt == "csv":
+                        self.assertEqual(len(report.splitlines()), 2)
 
     def test_json_output(self):
         with tempfile.TemporaryDirectory() as tmp:
