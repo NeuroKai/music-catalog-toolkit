@@ -314,18 +314,21 @@ const byId = id => document.getElementById(id);
 const input = byId("csv"), output = byId("out"), summary = byId("summary"), save = byId("save");
 let report = null;
 let revision = 0;
+// Keep file and edit notices translatable without cancelling a pending read.
+let notice = null;
 
-function invalidate(message) {
+function invalidate(message = null) {
   revision++;
   report = null;
   output.replaceChildren();
-  summary.textContent = message;
+  notice = message;
+  summary.textContent = notice ? wording(...notice) : "";
   save.disabled = true;
 }
 
 function run() {
   const visible = [];
-  invalidate("");
+  invalidate();
   try {
     report = checkCatalog(input.value, visible);
   } catch (error) {
@@ -393,25 +396,24 @@ function selectLanguage(lang) {
   }
   byId("guide").hash = wording("english", "português", "español");
   output.setAttribute("aria-label", wording("Findings", "Ocorrências", "Resultados"));
-  if (report !== null) run();
-  else invalidate(wording("Validate to refresh the report.", "Valide para atualizar o relatório.", "Valida para actualizar el informe."));
+  if (notice) summary.textContent = wording(...notice);
+  else run();
 }
 window.addEventListener("hashchange", () => selectLanguage(location.hash.slice(1)));
 byId("offline").hidden = location.protocol === "file:";
-selectLanguage(location.hash.slice(1));
 
 function loadExample(value) {
   input.value = value;
   run();
 }
-input.oninput = () => invalidate(wording("Edited. Validate to refresh the report.", "Dados editados. Valide para atualizar o relatório.", "Datos editados. Valida para actualizar el informe."));
+input.oninput = () => invalidate(["Edited. Validate to refresh the report.", "Dados editados. Valide para atualizar o relatório.", "Datos editados. Valida para actualizar el informe."]);
 byId("validate").onclick = run;
 byId("demo").onclick = () => loadExample(input.defaultValue);
 byId("clean").onclick = () => loadExample(byId("sample").content.textContent);
 byId("single").onclick = () => loadExample(byId("single-album").content.textContent);
 byId("clear").onclick = () => {
   input.value = "";
-  invalidate(wording("Paste a catalog or choose an example.", "Cole um catálogo ou escolha um exemplo.", "Pega un catálogo o elige un ejemplo."));
+  invalidate(["Paste a catalog or choose an example.", "Cole um catálogo ou escolha um exemplo.", "Pega un catálogo o elige un ejemplo."]);
   input.focus();
 };
 byId("open").onclick = () => byId("file").click();
@@ -419,9 +421,9 @@ byId("file").onchange = async event => {
   const file = event.target.files[0];
   event.target.value = "";
   if (!file) return;
-  invalidate(wording("Reading file locally…", "Lendo arquivo localmente…", "Leyendo el archivo localmente…"));
+  invalidate(["Reading file locally…", "Lendo arquivo localmente…", "Leyendo el archivo localmente…"]);
   const pending = revision;
-  const tooLarge = wording("File too large. Use a UTF-8 copy with the Python CLI.", "Arquivo muito grande. Use uma cópia em UTF-8 na linha de comando.", "Archivo demasiado grande. Usa una copia en UTF-8 en la línea de comandos.");
+  const tooLarge = ["File too large. Use a UTF-8 copy with the Python CLI.", "Arquivo muito grande. Use uma cópia em UTF-8 na linha de comando.", "Archivo demasiado grande. Usa una copia en UTF-8 en la línea de comandos."];
   if (file.size > 6000003) {
     invalidate(tooLarge);
     return;
@@ -436,7 +438,7 @@ byId("file").onchange = async event => {
     }
     loadExample(text);
   } catch {
-    if (revision === pending) invalidate(wording("Could not read this file. Choose UTF-8 or UTF-16 with a byte order mark (BOM).", "Não foi possível abrir o arquivo. Use UTF-8 ou UTF-16 com marca de ordem de bytes (BOM).", "No se pudo abrir el archivo. Usa UTF-8 o UTF-16 con marca de orden de bytes (BOM)."));
+    if (revision === pending) invalidate(["Could not read this file. Choose UTF-8 or UTF-16 with a byte order mark (BOM).", "Não foi possível abrir o arquivo. Use UTF-8 ou UTF-16 com marca de ordem de bytes (BOM).", "No se pudo abrir el archivo. Usa UTF-8 o UTF-16 con marca de orden de bytes (BOM)."]);
   }
 };
 save.onclick = () => {
@@ -448,8 +450,8 @@ save.onclick = () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 };
-if (location.search === "?example=single") byId("single").click();
-else run();
+if (location.search === "?example=single") input.value = byId("single-album").content.textContent;
+selectLanguage(location.hash.slice(1));
 </script>
 </body>
 </html>
