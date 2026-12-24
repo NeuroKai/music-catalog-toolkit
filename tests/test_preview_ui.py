@@ -60,6 +60,15 @@ async function verify() {
     const data = JSON.parse(await blob.text());
     expect(data.length === 160 && data[0].message === 'row 2: missing UPC', 'Full English export');
     select('en');
+    const tsv = 'title\tisrc\tupc\nSol\tZZAAA2600001\t036000291452';
+    const bytes = Uint8Array.from([255, 254, ...Array.from(tsv, c => [c.charCodeAt(0), 0]).flat()]);
+    const loadBytes = data => get('file').onchange({target: {files: [
+      {size: data.length, arrayBuffer: async () => data.buffer}
+    ]}});
+    await loadBytes(bytes);
+    expect(get('csv').value === tsv && summary() === '0 errors · 0 reviews', 'Unicode text');
+    await loadBytes(bytes.slice(0, -1));
+    expect(get('save').disabled && summary().includes('UTF-16'), 'Truncated Unicode text');
     const invalid = new File([new Uint8Array([255])], 'invalid.csv');
     await get('file').onchange({target: {files: [invalid]}});
     expect(get('save').disabled && summary().includes('UTF-8'), 'Invalid encoding');

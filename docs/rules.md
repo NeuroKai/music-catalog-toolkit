@@ -1,10 +1,12 @@
 # Catalog validation rules
 
 The command and browser preview report the same ordered findings for inputs
-the preview can open. The CLI reads UTF-8 files with or without a BOM; the
-browser preview accepts pasted text up to 2 million UTF-16 code units. Use the
-CLI for larger catalogs. Neither validates rights, registration, distributor
-acceptance, nor whether links will carry across a migration.
+the preview can open. The CLI reads UTF-8 files with or without a BOM. The
+browser also opens UTF-16 files with a little-endian or big-endian BOM.
+Without a BOM, the browser decodes files as strict UTF-8. The preview limit
+is 2 million UTF-16 code units for both files and pasted text. Use the CLI
+with a UTF-8 copy for larger catalogs. Neither validates rights, registration,
+distributor acceptance or whether links will carry across a migration.
 
 ## Input
 

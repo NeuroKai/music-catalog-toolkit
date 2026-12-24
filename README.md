@@ -14,7 +14,7 @@
 
 1. [Open the validator](https://neurokai.github.io/music-catalog-toolkit/). The built-in CSV has **3 errors and 1 review**. No account or installation required.
 2. Select **Clean example** to see why two tracks on the same release can share a barcode. Change one product ID and validate again to see the conflict.
-3. Open a UTF-8 CSV locally or paste rows. Download the JSON report for follow-up. Reports can contain titles and identifiers. Keep private reports local.
+3. Open a local CSV (UTF-8 or UTF-16 with BOM) or paste rows. Download the JSON report for follow-up. Reports can contain titles and identifiers. Keep private reports local.
 
 For offline use, choose **Download offline validator** on the page. The standalone HTML file includes the validation engine and synthetic examples. Opening links to documentation still requires a connection. The interface and findings follow the selected language, while JSON exports always match the English CLI format.
 
@@ -26,7 +26,7 @@ For offline use, choose **Download offline validator** on the page. The standalo
 
 Export the fictional sample through your spreadsheet, then compare the saved copy locally. One barcode still passes its check digit after losing a zero. This test checks the exact text, including the release IDs. Use only the supplied sample.
 
-The spreadsheet comparison also accepts UTF-16 text with a byte order mark (BOM), including tab-separated exports. If you see a UTF-16 notice, export a UTF-8 copy before using the catalog validator or CLI.
+Both browser tools accept UTF-16 text with a byte order mark (BOM), including tab-separated exports. Try opening the same saved sample in the [validator](https://neurokai.github.io/music-catalog-toolkit/). An unchanged sample produces zero findings. For the CLI, export a UTF-8 copy.
 
 ## Which version should I use?
 
