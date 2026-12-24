@@ -118,6 +118,17 @@ assert.throws(() => decodeCatalog(Buffer.from([0xff])), TypeError);
         missing, _ = self.check_both(data.replace("ISRC", "track_isrc_extra"), 1)
         self.assertEqual(missing[0]["message"], "Missing required columns: isrc")
 
+    def test_single_and_album(self):
+        data = (ROOT / "examples/single-album.csv").read_text(encoding="utf-8")
+        self.assertIn(data.rstrip(), (ROOT / "docs/index.html").read_text(encoding="utf-8"))
+        findings, _ = self.check_both(data, 0)
+        self.assertEqual([item["severity"] for item in findings], ["review"])
+        self.assertIn("ISRC ZZAAA2600001", findings[0]["message"])
+        conflict, _ = self.check_both(data.replace("5901234123457", "036000291452"), 1)
+        self.assertEqual(conflict[1:], findings)
+        self.assertEqual(conflict[0]["severity"], "error")
+        self.assertIn("shared by different releases", conflict[0]["message"])
+
     def test_track_isrc_alias(self):
         for header in ("track_isrc", "Track_ISRC"):
             with self.subTest(header=header):

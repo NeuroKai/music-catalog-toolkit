@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Music Catalog Validator · ISRC and UPC/EAN checker | NeuroKai</title>
-<meta name="description" content="Check a CSV for missing ISRCs, invalid UPC/EAN codes and release conflicts. Test two sample catalogs, then export your findings as JSON. Runs locally.">
+<meta name="description" content="Check a CSV for missing ISRCs, invalid UPC/EAN codes and release conflicts. Try the same ISRC on a single and an album. Export JSON. Runs locally.">
 <link rel="canonical" href="https://neurokai.github.io/music-catalog-toolkit/">
 <meta property="og:title" content="Music Catalog Validator | NeuroKai">
 <meta property="og:description" content="Find barcode conflicts and repeated recordings in a music catalog. Run locally in your browser.">
@@ -69,6 +69,7 @@ footer{border-top:1px solid var(--line);border-bottom:0;margin-top:28px;line-hei
   <div class="actions">
     <button id="open" data-copy="4">Open CSV</button><input type="file" id="file" accept=".csv,.tsv,.txt,text/csv" hidden>
     <button id="demo" data-copy="5">Error example</button><button id="clean" data-copy="6">Clean example</button>
+    <button id="single" data-copy="24">Single + album</button>
   </div>
   <textarea id="csv" aria-describedby="hint" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" wrap="off">title,release,isrc,upc
 Midnight Signal,Neon Rivers,USRC12600001,036000291452
@@ -79,6 +80,9 @@ No Identifier,Glass Cities,,</textarea>
   <template id="sample">Track Title;Album;Product ID;ISRC;Barcode
 "First Light; Studio";Paper Sun;demo-01;ZZ-AAA-26-00001;036000291452
 "First Light ""Live""";Paper Sun;demo-01;ZZ-AAA-26-00002;036000291452</template>
+  <template id="single-album">title,release_id,isrc,upc
+First Light,single-01,ZZAAA2600001,036000291452
+First Light,album-02,ZZAAA2600001,5901234123457</template>
   <small id="hint"><span data-copy="7">UTF-8 or UTF-16 with BOM · comma, semicolon or tab · ISRC and UPC/EAN required.</span><br>
     <a href="https://github.com/NeuroKai/music-catalog-toolkit/blob/main/docs/rules.md#input" data-copy="8">Accepted headers</a> · <span data-copy="9">Above 2 million characters, use the CLI with UTF-8.</span></small>
   <div class="actions">
@@ -373,7 +377,8 @@ const translations = [
   ["Regras de validação", "Reglas de validación"],
   ["Guia rápido", "Guía rápida"],
   ["Baixar validador offline", "Descargar validador sin conexión"],
-  ["CSV de exemplo", "CSV de ejemplo"]
+  ["CSV de exemplo", "CSV de ejemplo"],
+  ["Single + álbum", "Sencillo + álbum"]
 ];
 const originals = [...document.querySelectorAll("[data-copy]")].map(element => [element, element.textContent]);
 function selectLanguage(lang) {
@@ -403,6 +408,7 @@ input.oninput = () => invalidate(wording("Edited. Validate to refresh the report
 byId("validate").onclick = run;
 byId("demo").onclick = () => loadExample(input.defaultValue);
 byId("clean").onclick = () => loadExample(byId("sample").content.textContent);
+byId("single").onclick = () => loadExample(byId("single-album").content.textContent);
 byId("clear").onclick = () => {
   input.value = "";
   invalidate(wording("Paste a catalog or choose an example.", "Cole um catálogo ou escolha um exemplo.", "Pega un catálogo o elige un ejemplo."));
@@ -442,7 +448,8 @@ save.onclick = () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 };
-run();
+if (location.search === "?example=single") byId("single").click();
+else run();
 </script>
 </body>
 </html>

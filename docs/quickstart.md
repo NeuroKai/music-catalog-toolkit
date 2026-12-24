@@ -1,4 +1,4 @@
-# Check a music catalog before a migration
+# Check a music catalog before release or migration
 
 [English](#english) · [Português](#português) · [Español](#español)
 
@@ -7,6 +7,7 @@
 1. Open the [validator](https://neurokai.github.io/music-catalog-toolkit/) with its synthetic catalog. You should see **three errors and one review**. One barcode has a wrong check digit. The last recording lacks both identifiers.
 2. Look at the repeated ISRC. The two titles suggest different recordings. Check the source before assigning a new code. The same recording on two releases can legitimately use one ISRC.
 3. Select **Clean example**. Both tracks share a release and its barcode. Expect zero findings. Try changing the second product ID to `demo-02` and validate again. Expect one conflicting-barcode error.
+4. [Can a single keep its ISRC on an album?](https://neurokai.github.io/music-catalog-toolkit/?example=single) Select **Single + album** offline. The same recording appears on two releases with different barcodes. Expect **0 errors and 1 review**. Confirm the audio matches. Now replace the second barcode with `036000291452` and validate. Sharing the barcode across these releases adds one error.
 
 Choose **Download offline validator** to save a standalone HTML file. Open it locally without an internet connection. Only the built-in examples are saved with the page. JSON reports stay in English across languages.
 
@@ -15,6 +16,7 @@ Choose **Download offline validator** to save a standalone HTML file. Open it lo
 1. Abra o [validador](https://neurokai.github.io/music-catalog-toolkit/#pt) com o catálogo fictício. São **três erros e um alerta para revisão**. Um código de barras tem o dígito verificador incorreto. A última faixa está sem os dois identificadores.
 2. Confira o ISRC repetido. Os títulos sugerem gravações diferentes. Verifique a origem dos dados antes de atribuir outro código. A mesma gravação em dois lançamentos pode usar o mesmo ISRC.
 3. Selecione **Exemplo válido**. As duas faixas pertencem ao mesmo lançamento e compartilham o código de barras. O resultado deve ficar zerado. Altere o segundo identificador de produto para `demo-02` e clique em **Validar**. Agora o validador deve indicar um conflito de código de barras.
+4. [O single mantém o ISRC quando entra no álbum?](https://neurokai.github.io/music-catalog-toolkit/?example=single#pt) Se estiver offline, selecione **Single + álbum**. A mesma gravação aparece em dois lançamentos com códigos de barras diferentes. Espere **0 erros e 1 revisão**. Confira se o áudio é o mesmo. Agora troque o segundo código de barras por `036000291452` e valide. Usar o mesmo código nos dois lançamentos acrescenta um erro.
 
 Clique em **Baixar validador offline** e abra o arquivo HTML sem conexão. A página salva inclui apenas os exemplos fictícios. O relatório JSON continua em inglês.
 
@@ -23,6 +25,7 @@ Clique em **Baixar validador offline** e abra o arquivo HTML sem conexão. A pá
 1. Abre el [validador](https://neurokai.github.io/music-catalog-toolkit/#es) con el catálogo ficticio. Verás **tres errores y un aviso para revisión**. Un código de barras tiene un dígito de control incorrecto. A la última pista le faltan los dos identificadores.
 2. Revisa el ISRC repetido. Los títulos sugieren grabaciones diferentes. Comprueba el origen antes de asignar otro código. Una misma grabación en dos lanzamientos puede conservar su ISRC.
 3. Selecciona **Ejemplo válido**. Ambas pistas pertenecen al mismo lanzamiento y comparten código de barras. El resultado debe quedar en cero. Cambia el segundo identificador de producto a `demo-02` y pulsa **Validar**. Deberías ver un conflicto de código de barras.
+4. [¿Conserva el sencillo su ISRC al incluirlo en un álbum?](https://neurokai.github.io/music-catalog-toolkit/?example=single#es) Sin conexión, selecciona **Sencillo + álbum**. La misma grabación aparece en dos lanzamientos con códigos de barras distintos. Verás **0 errores y 1 revisión**. Comprueba que el audio sea el mismo. Ahora cambia el segundo código de barras a `036000291452` y valida. Usar el mismo código en ambos lanzamientos añade un error.
 
 Pulsa **Descargar validador sin conexión** y abre el archivo HTML sin internet. La página guardada solo incluye los ejemplos ficticios. El informe JSON se mantiene en inglés.
 
@@ -33,8 +36,9 @@ From a checkout with the current code installed, run each command separately.
 ```sh
 music-catalog-check examples/catalog-demo.csv --format json
 music-catalog-check examples/catalog-demo-semicolon.csv --format json
+music-catalog-check examples/single-album.csv --format json
 ```
 
-The [first file](../examples/catalog-demo.csv) returns [four findings](../examples/catalog-demo.report.json) and exit code 1. The [second file](../examples/catalog-demo-semicolon.csv) uses alternate headers and quoted semicolons. It returns `[]` and exit code 0. See the [header table](rules.md#input).
+The [first file](../examples/catalog-demo.csv) returns [four findings](../examples/catalog-demo.report.json) and exit code 1. The [second file](../examples/catalog-demo-semicolon.csv) uses alternate headers and quoted semicolons. It returns `[]` and exit code 0. The [single and album](../examples/single-album.csv) return one ISRC review and exit code 0. See the [header table](rules.md#input).
 
 [Share a reproducible result](https://github.com/NeuroKai/music-catalog-toolkit/issues/4) using the example name, version, environment, expected outcome and actual outcome. Only use synthetic data. Keep private reports and commercial identifiers off public issue trackers.

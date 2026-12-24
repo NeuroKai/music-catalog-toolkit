@@ -37,6 +37,13 @@ async function verify() {
       expect(doc.documentElement.scrollWidth <= frame.clientWidth, 'Localized overflow');
     }
     expect(get('offline').getAttribute('href') === './index.html', 'Offline source must be static');
+    get('single').click();
+    expect(summary() === '0 errors · 1 review', 'Same recording on two releases');
+    select('pt');
+    expect(summary() === '0 erros · 1 revisão' && get('single').textContent === 'Single + álbum', 'Single PT');
+    select('es');
+    expect(summary() === '0 errores · 1 revisión' && get('single').textContent === 'Sencillo + álbum', 'Single ES');
+    select('en');
     get('clean').click();
     expect(summary() === '0 errors · 0 reviews', 'Clean demo');
     get('csv').value = get('csv').value.replace('demo-01', 'demo-02');
