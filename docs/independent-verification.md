@@ -2,14 +2,34 @@
 
 ## Without a repository checkout
 
-Use a fresh Python 3.9+ environment. In a new folder, save the [two-track sample](https://neurokai.github.io/catalog-checks/catalog.csv) as `catalog.csv`. Then run these commands from that folder.
+In a new folder, save the [two-track sample](https://neurokai.github.io/catalog-checks/catalog.csv) as `catalog.csv`. Choose one method and run it from that folder.
+
+**One run with uvx**. Use `--from` to select the package separately from the executable.
+
+```sh
+uvx --from music-catalog-toolkit==0.2.1 music-catalog-check catalog.csv --format json
+```
+
+**With pip**. Start in a fresh Python 3.9+ virtual environment.
 
 ```sh
 python -m pip install music-catalog-toolkit==0.2.1
 music-catalog-check catalog.csv --format json
 ```
 
-Expect `[]` and exit 0. With 0.2.1 use `isrc`. The `track_isrc` alias was added after this release.
+## Check the result
+
+Starting with the original sample each time, make one edit in a text editor, save as UTF-8 and rerun the check.
+
+| Change to the sample | Expected JSON | Exit |
+| --- | --- | --- |
+| None | `[]` | 0 |
+| Change only the second track's product ID from `demo-01` to `demo-02` | One `error` for a barcode shared by different releases | 1 |
+| Change only the second ISRC from `ZZ-AAA-26-00002` to `ZZ-AAA-26-00001` | One `review` for a repeated ISRC | 0 |
+
+If `uvx` says the executable is not provided, the checker never ran. Use the full command above. A catalog conflict also exits 1, but prints a JSON report.
+
+With 0.2.1 use `isrc`. The `track_isrc` alias was added after this release.
 
 ## Compare with the browser
 
