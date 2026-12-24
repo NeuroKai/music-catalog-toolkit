@@ -79,8 +79,8 @@ No Identifier,Glass Cities,,</textarea>
   <template id="sample">Track Title;Album;Product ID;ISRC;Barcode
 "First Light; Studio";Paper Sun;demo-01;ZZ-AAA-26-00001;036000291452
 "First Light ""Live""";Paper Sun;demo-01;ZZ-AAA-26-00002;036000291452</template>
-  <small id="hint"><span data-copy="7">UTF-8 · comma, semicolon or tab · ISRC and UPC/EAN required.</span><br>
-    <a href="https://github.com/NeuroKai/music-catalog-toolkit/blob/main/docs/rules.md#input" data-copy="8">Accepted headers</a> · <span data-copy="9">Use the CLI above 2 million characters.</span></small>
+  <small id="hint"><span data-copy="7">UTF-8 or UTF-16 with BOM · comma, semicolon or tab · ISRC and UPC/EAN required.</span><br>
+    <a href="https://github.com/NeuroKai/music-catalog-toolkit/blob/main/docs/rules.md#input" data-copy="8">Accepted headers</a> · <span data-copy="9">Above 2 million characters, use the CLI with UTF-8.</span></small>
   <div class="actions">
     <button class="primary" id="validate" data-copy="10">Validate</button><button id="clear" data-copy="11">Clear</button>
   </div>
@@ -112,6 +112,14 @@ let locale = "en";
 function wording(en, pt, es) {
   return locale === "pt" ? pt : locale === "es" ? es : en;
 }
+// Keep the offline page self-contained. Only a BOM opts into UTF-16.
+function decodeCatalog(bytes) {
+  let encoding = "utf-8";
+  if (bytes[0] === 0xff && bytes[1] === 0xfe) encoding = "utf-16le";
+  if (bytes[0] === 0xfe && bytes[1] === 0xff) encoding = "utf-16be";
+  return new TextDecoder(encoding, {fatal: true}).decode(bytes);
+}
+
 const DELIMITERS = [",", ";", "\t"];
 const ALIASES = {
   title: ["title", "track", "track title", "song"],
@@ -349,9 +357,9 @@ const translations = [
   ["Abrir CSV", "Abrir CSV"],
   ["Exemplo com erros", "Ejemplo con errores"],
   ["Exemplo válido", "Ejemplo válido"],
-  ["UTF-8 · vírgula, ponto e vírgula ou tabulação · ISRC e UPC/EAN obrigatórios.", "UTF-8 · coma, punto y coma o tabulación · ISRC y UPC/EAN obligatorios."],
+  ["UTF-8 ou UTF-16 com BOM · vírgula, ponto e vírgula ou tabulação · ISRC e UPC/EAN obrigatórios.", "UTF-8 o UTF-16 con BOM · coma, punto y coma o tabulación · ISRC y UPC/EAN obligatorios."],
   ["Colunas aceitas", "Columnas admitidas"],
-  ["Acima de 2 milhões de caracteres, use a linha de comando.", "Si superas los 2 millones de caracteres, usa la línea de comandos."],
+  ["Acima de 2 milhões de caracteres, use a linha de comando com UTF-8.", "Si superas los 2 millones de caracteres, usa la línea de comandos con UTF-8."],
   ["Validar", "Validar"],
   ["Limpar", "Borrar"],
   ["Relatório de validação", "Informe de validación"],
@@ -407,21 +415,22 @@ byId("file").onchange = async event => {
   if (!file) return;
   invalidate(wording("Reading file locally…", "Lendo arquivo localmente…", "Leyendo el archivo localmente…"));
   const pending = revision;
+  const tooLarge = wording("File too large. Use a UTF-8 copy with the Python CLI.", "Arquivo muito grande. Use uma cópia em UTF-8 na linha de comando.", "Archivo demasiado grande. Usa una copia en UTF-8 en la línea de comandos.");
   if (file.size > 6000003) {
-    invalidate(wording("File too large. Use the Python CLI.", "Arquivo muito grande. Use a linha de comando.", "Archivo demasiado grande. Usa la línea de comandos."));
+    invalidate(tooLarge);
     return;
   }
   try {
     const bytes = await file.arrayBuffer();
     if (revision !== pending) return;
-    const text = new TextDecoder("utf-8", {fatal: true}).decode(bytes);
+    const text = decodeCatalog(new Uint8Array(bytes));
     if (text.length > 2000000) {
-      invalidate(wording("File too large. Use the Python CLI.", "Arquivo muito grande. Use a linha de comando.", "Archivo demasiado grande. Usa la línea de comandos."));
+      invalidate(tooLarge);
       return;
     }
     loadExample(text);
   } catch {
-    if (revision === pending) invalidate(wording("Could not read this file. Choose a UTF-8 CSV.", "Não foi possível abrir o arquivo. Escolha um CSV em UTF-8.", "No se pudo abrir el archivo. Elige un CSV en UTF-8."));
+    if (revision === pending) invalidate(wording("Could not read this file. Choose UTF-8 or UTF-16 with a byte order mark (BOM).", "Não foi possível abrir o arquivo. Use UTF-8 ou UTF-16 com marca de ordem de bytes (BOM).", "No se pudo abrir el archivo. Usa UTF-8 o UTF-16 con marca de orden de bytes (BOM)."));
   }
 };
 save.onclick = () => {

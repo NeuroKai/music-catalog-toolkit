@@ -69,6 +69,26 @@ class BrowserCatalogTests(unittest.TestCase):
         self.assertEqual(parsed["findings"], json.loads(cli.stdout))
         return parsed["findings"], parsed["visible"]
 
+    def test_browser_file_encodings(self):
+        script = (ROOT / "docs/index.html").read_text(encoding="utf-8").split("<script>", 1)[1]
+        checks = r"""
+const assert = require("node:assert/strict");
+const text = "title\tisrc\tupc\r\nCanção 🌕\tZZAAA2600001\t036000291452\r\n";
+const little = Buffer.from("\ufeff" + text, "utf16le");
+for (const bytes of [little, Buffer.from(little).swap16()]) {
+  assert.equal(decodeCatalog(bytes), text);
+  assert.deepEqual(checkCatalog(decodeCatalog(bytes)), []);
+  assert.throws(() => decodeCatalog(bytes.subarray(0, -1)), TypeError);
+}
+assert.equal(decodeCatalog(Buffer.from(text)), text);
+assert.equal(decodeCatalog(Buffer.from("\ufeff" + text)), text);
+assert.throws(() => decodeCatalog(little.subarray(2)), TypeError);
+assert.throws(() => decodeCatalog(Buffer.from([0xff, 0xfe, 0x00, 0xd8])), TypeError);
+assert.throws(() => decodeCatalog(Buffer.from([0xff])), TypeError);
+"""
+        engine = script.split("const byId =", 1)[0]
+        subprocess.run(["node", "-e", engine + checks], check=True, timeout=10)
+
     def test_quoted_csv_and_bom_in_every_dialect(self):
         for delimiter in (",", ";", "\t"):
             with self.subTest(delimiter=delimiter):
