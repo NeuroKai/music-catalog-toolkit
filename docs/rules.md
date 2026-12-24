@@ -68,6 +68,10 @@ each rule. The checker does not merge zero-padded variants of a barcode.
 [CSV example](../examples/catalog-demo.report.csv) ·
 [Input](../examples/catalog-demo.csv)
 
+- The current source writes redirected JSON, CSV and text reports in UTF-8.
+  Decode captured output as UTF-8. For the published 0.2.1 package in a virtual
+  environment, use `python -I -X utf8 -m catalog_check catalog.csv --format json`
+  if titles trigger `UnicodeEncodeError` when saving a report.
 - JSON is an array of objects, each with `severity` (`error` or `review`) and
   `message` (string). The corresponding CSV columns are `severity,message`.
 - Compare severities, not exact message text, when making gating decisions. A

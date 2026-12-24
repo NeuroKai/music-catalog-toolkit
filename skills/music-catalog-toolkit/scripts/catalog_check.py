@@ -140,6 +140,9 @@ def main(argv=None):
     except (OSError, UnicodeError, csv.Error) as exc:
         print(f"Unable to read catalog: {exc}", file=sys.stderr)
         return 2
+    # Pipes and files can default to a legacy encoding. Let csv.writer own its line endings.
+    if sys.stdout is sys.__stdout__ and not sys.stdout.isatty():
+        sys.stdout.reconfigure(encoding="utf-8", newline="")
     if args.format == "json":
         print(json.dumps([{"severity": s, "message": m} for s, m in results], ensure_ascii=False))
     elif args.format == "csv":
