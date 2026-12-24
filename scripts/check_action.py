@@ -20,7 +20,8 @@ def main():
             return 2
         findings = check(path)
     except (KeyError, OSError, ValueError, RuntimeError, csv.Error):
-        print("Cannot read catalog. Check workspace path, UTF-8 and CSV quoting.", file=sys.stderr)
+        print("Cannot read catalog. Check workspace path, encoding (UTF-8 or UTF-16 with BOM) "
+              "and CSV quoting.", file=sys.stderr)
         return 2
 
     errors = sum(level == "error" for level, _ in findings)

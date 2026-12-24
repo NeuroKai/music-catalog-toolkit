@@ -18,6 +18,26 @@ class ReleaseReadinessTests(unittest.TestCase):
             p.write_text(text, encoding="utf-8")
             return check(p)
 
+    def test_tab_export_byte_orders(self):
+        data = ('title\tisrc\tupc\r\n"Canção 月\tMix"\tUSRC12600001\t036000291452\r\n'
+                'Outro\tUSRC12600001\t5901234123457\r\n')
+        expected = self.catalog(data)
+        self.assertEqual([level for level, _ in expected], ["review"])
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "export.tsv"
+            for encoding in ("utf-8", "utf-16-le", "utf-16-be"):
+                with self.subTest(encoding=encoding):
+                    path.write_bytes(("\ufeff" + data).encode(encoding))
+                    self.assertEqual(check(path), expected)
+
+    def test_invalid_catalog_encoding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "export.csv"
+            for data in (b"\xff", b"\xff\xfeA", b"\xfe\xffA", b"\xff\xfe\x00\x00", b"\x00\x00\xfe\xff"):
+                with self.subTest(data=data), self.assertRaises(UnicodeError):
+                    path.write_bytes(data)
+                    check(path)
+
     def test_empty_and_missing_columns(self):
         for text in ("", "title,isrc,upc\n", "title\nSong\n"):
             self.assertTrue(any(s == "error" for s, _ in self.catalog(text)))

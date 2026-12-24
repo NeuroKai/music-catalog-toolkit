@@ -27,7 +27,7 @@ For offline use, choose **Download offline validator** on the page. The standalo
 
 Export the fictional sample through your spreadsheet, then compare the saved copy locally. One barcode still passes its check digit after losing a zero. This test checks the exact text, including the release IDs. Use only the supplied sample.
 
-Both browser tools accept UTF-16 text with a byte order mark (BOM), including tab-separated exports. Try opening the same saved sample in the [validator](https://neurokai.github.io/music-catalog-toolkit/). An unchanged sample produces zero findings. For the CLI, export a UTF-8 copy.
+Both browser tools accept UTF-16 text with a byte order mark (BOM), including tab-separated exports. Try opening the same saved sample in the [validator](https://neurokai.github.io/music-catalog-toolkit/). An unchanged sample produces zero findings. The CLI, bundled checker and Action on `main` can read the same file. For version 0.2.1, export a UTF-8 copy.
 
 ## Which version should I use?
 

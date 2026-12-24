@@ -50,6 +50,15 @@ class ActionTests(unittest.TestCase):
         path.write_text("title,isrc,upc\n::warning:: Private fixture,,\n", encoding="utf-8")
         self.invoke(path.name, 1, "errors=2\nreviews=0\n")
 
+    def test_utf16_export_and_truncated_input(self):
+        path = self.workspace / "export.tsv"
+        data = ("title\tisrc\tupc\nPrivate fixture\tUSRC12600001\t036000291452\n"
+                "::warning::\tUSRC12600001\t5901234123457\n").encode("utf-16")
+        path.write_bytes(data)
+        self.invoke(path.name, 0, "errors=0\nreviews=1\n")
+        path.write_bytes(data[:-1])
+        self.invoke(path.name, 2, "")
+
     def test_input_errors(self):
         path = self.workspace / "Private fixture.csv"
         path.write_bytes(b"\xff")
