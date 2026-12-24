@@ -1,7 +1,9 @@
 """Validate music catalog CSV files using context-aware identifier checks."""
 
 import argparse
+import codecs
 import csv
+import io
 import json
 import sys
 from collections import defaultdict
@@ -42,9 +44,19 @@ def _valid_barcode(value):
     return is_valid_upc(value) or is_valid_ean13(value)
 
 
+def _catalog_text(raw):
+    prefix = raw.read(4)
+    raw.seek(0)
+    # UTF-32 LE shares its first two bytes with UTF-16 LE.
+    if prefix.startswith((codecs.BOM_UTF32_LE, codecs.BOM_UTF32_BE)):
+        raise UnicodeError("UTF-32 is unsupported. Export UTF-8 or UTF-16 with a BOM.")
+    utf16 = prefix.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE))
+    return io.TextIOWrapper(raw, encoding="utf-16" if utf16 else "utf-8-sig", newline="")
+
+
 def check(path):
-    """Return ordered (severity, message) pairs for a UTF-8 CSV file."""
-    with open(path, newline="", encoding="utf-8-sig") as stream:
+    """Return ordered findings for a UTF-8 or BOM-marked UTF-16 catalog."""
+    with open(path, "rb") as raw, _catalog_text(raw) as stream:
         candidates = list(_readers(stream))
         if not candidates:
             raise csv.Error("Invalid CSV quoting in header")

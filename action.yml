@@ -6,7 +6,7 @@ branding:
   color: red
 inputs:
   catalog:
-    description: Path to one UTF-8 CSV file relative to the checked-out workspace
+    description: Path to one UTF-8 or BOM-marked UTF-16 CSV file relative to the checked-out workspace
     required: true
 outputs:
   errors:
