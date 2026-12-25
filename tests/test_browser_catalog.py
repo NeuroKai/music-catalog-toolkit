@@ -129,6 +129,23 @@ assert.throws(() => decodeCatalog(Buffer.from([0xff])), TypeError);
         self.assertEqual(conflict[0]["severity"], "error")
         self.assertIn("shared by different releases", conflict[0]["message"])
 
+    def test_equivalent_upc_and_ean(self):
+        header = "title,release_id,isrc,upc\n"
+        first = "A,demo-01,ZZAAA2600001,036000291452\n"
+        second = "B,demo-02,ZZAAA2600002,0036000291452\n"
+        for data, status, severity in (
+            (first + second, 1, "error"),
+            (second + first, 1, "error"),
+            (first + second.replace("demo-02", "demo-01"), 0, None),
+            (first + second.replace("demo-02", ""), 0, "review"),
+            (first + second.replace("0036000291452", "0036000291453"), 1, "error"),
+        ):
+            with self.subTest(data=data):
+                actual, _ = self.check_both(header + data, status)
+                self.assertEqual([v["severity"] for v in actual], [severity] if severity else [])
+                if severity and "0036000291453" not in data:
+                    self.assertIn("0036000291452 / 036000291452", actual[0]["message"])
+
     def test_track_isrc_alias(self):
         for header in ("track_isrc", "Track_ISRC"):
             with self.subTest(header=header):

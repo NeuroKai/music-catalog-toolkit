@@ -83,6 +83,22 @@ class TestCatalogContext(unittest.TestCase):
         self.assertTrue(any(s == "error" and "different releases" in m
                             for s, m in findings))
 
+    def test_equivalent_upc_and_ean_conflict(self):
+        header = "title,release_id,isrc,upc\n"
+        first = "A,demo-01,ZZAAA2600001,036000291452\n"
+        second = "B,demo-02,ZZAAA2600002,0036000291452\n"
+        expected = [("error", "UPC 0036000291452 / 036000291452 "
+                              "shared by different releases: demo-01, demo-02")]
+        for rows in (first + second, second + first):
+            self.assertEqual(self._check(header + rows), expected)
+        self.assertEqual(self._check(header + first + second.replace("demo-02", "demo-01")), [])
+        reviews = self._check(header + first + second.replace("demo-02", ""))
+        self.assertEqual(len(reviews), 1)
+        self.assertEqual(reviews[0][0], "review")
+        self.assertIn("0036000291452 / 036000291452", reviews[0][1])
+        self.assertEqual(self._check(header + first + second.replace(
+            "0036000291452", "0036000291453")), [("error", "B: invalid UPC 0036000291453")])
+
     def test_repeated_isrc_is_review_not_error(self):
         findings = self._check(
             "title,release,isrc,upc\n"
