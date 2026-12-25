@@ -11,6 +11,8 @@
 
 Export has both `title` (release) and `track_title` (recording)? Copy the file and rename only the headers to `release` and `title`, respectively, after verifying their meaning. [Try the before/after sample](rules.md#map-release-and-track-titles-before-validation) to see why the same barcode changes from review to error.
 
+[Install without activation](independent-verification.md#install-without-activation) with Python 3.9+. Save the two-track sample and run the three commands for your system. Expect `[]` and exit code 0.
+
 Choose **Download offline validator** to save a standalone HTML file. Open it locally without an internet connection. Only the built-in examples are saved with the page. JSON reports stay in English across languages.
 
 ## Português
@@ -22,6 +24,8 @@ Choose **Download offline validator** to save a standalone HTML file. Open it lo
 
 O arquivo tem `title` (lançamento) e `track_title` (faixa)? Faça uma cópia, confirme o significado e renomeie somente os cabeçalhos para `release` e `title`, respectivamente. [Teste o exemplo antes e depois](rules.md#map-release-and-track-titles-before-validation) para ver por que o mesmo código de barras passa de revisão para erro.
 
+[Instale sem ativar o ambiente virtual](independent-verification.md#install-without-activation) com Python 3.9 ou superior. Salve o exemplo de duas faixas e execute os três comandos do seu sistema. Espere `[]` e código de saída 0.
+
 Clique em **Baixar validador offline** e abra o arquivo HTML sem conexão. A página salva inclui apenas os exemplos fictícios. O relatório JSON continua em inglês.
 
 ## Español
@@ -32,6 +36,8 @@ Clique em **Baixar validador offline** e abra o arquivo HTML sem conexão. A pá
 4. [¿Conserva el sencillo su ISRC al incluirlo en un álbum?](https://neurokai.github.io/music-catalog-toolkit/?example=single#es) Sin conexión, selecciona **Sencillo + álbum**. La misma grabación aparece en dos lanzamientos con códigos de barras distintos. Verás **0 errores y 1 revisión**. Comprueba que el audio sea el mismo. Ahora cambia el segundo código de barras a `036000291452` y valida. Usar el mismo código en ambos lanzamientos añade un error.
 
 ¿El archivo tiene `title` (lanzamiento) y `track_title` (pista)? Haz una copia, confirma su significado y cambia solo los encabezados a `release` y `title`, respectivamente. [Prueba el ejemplo antes y después](rules.md#map-release-and-track-titles-before-validation) para ver por qué el mismo código de barras pasa de revisión a error.
+
+[Instala sin activar el entorno virtual](independent-verification.md#install-without-activation) con Python 3.9 o posterior. Guarda el ejemplo de dos pistas y ejecuta los tres comandos de tu sistema. El resultado debe ser `[]` y el código de salida 0.
 
 Pulsa **Descargar validador sin conexión** y abre el archivo HTML sin internet. La página guardada solo incluye los ejemplos ficticios. El informe JSON se mantiene en inglés.
 

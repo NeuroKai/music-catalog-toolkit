@@ -69,7 +69,9 @@ Expect `[]` and exit 0. The package name follows `--from` because the command is
 
 ## Install
 
-Use a fresh Python 3.9+ virtual environment for repeated checks.
+For repeated checks, [create an isolated environment and check two tracks without activation](https://github.com/NeuroKai/music-catalog-toolkit/blob/main/docs/independent-verification.md#install-without-activation). This also works when your shell cannot find `music-catalog-check` on `PATH`.
+
+If you already activated a fresh Python 3.9+ virtual environment, use these commands.
 
 ```bash
 python -m pip install music-catalog-toolkit==0.2.1

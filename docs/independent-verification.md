@@ -2,7 +2,7 @@
 
 ## Without a repository checkout
 
-In a new folder, save the [two-track sample](https://neurokai.github.io/catalog-checks/catalog.csv) as `catalog.csv`. Choose one method and run it from that folder.
+For a one-time check, save the [two-track sample](https://neurokai.github.io/catalog-checks/catalog.csv) as `catalog.csv` in a new folder. Run the command below from that folder. For repeated checks, [install with pip](#install-without-activation).
 
 **One run with uvx**. Use `--from` to select the package separately from the executable.
 
@@ -10,12 +10,27 @@ In a new folder, save the [two-track sample](https://neurokai.github.io/catalog-
 uvx --from music-catalog-toolkit==0.2.1 music-catalog-check catalog.csv --format json
 ```
 
-**With pip**. Start in a fresh Python 3.9+ virtual environment.
+## Install without activation
+
+In a new folder containing only the [sample catalog.csv](https://neurokai.github.io/catalog-checks/catalog.csv), choose one block for Python 3.9 or later. Each uses the environment's own executables. You can skip `Activate.ps1` and leave your shell settings unchanged.
+
+**Linux and macOS**
 
 ```sh
-python -m pip install music-catalog-toolkit==0.2.1
-music-catalog-check catalog.csv --format json
+python3 -m venv .venv
+.venv/bin/python -m pip install music-catalog-toolkit==0.2.1
+.venv/bin/music-catalog-check catalog.csv --format json
 ```
+
+**Windows (PowerShell or cmd)**
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install music-catalog-toolkit==0.2.1
+.\.venv\Scripts\music-catalog-check.exe catalog.csv --format json
+```
+
+Expect `[]` and exit code 0. For each test below, rerun only the last line of your block from the same folder. If the shell cannot find the command, check that you kept the path starting with `.venv` or `.\.venv`.
 
 ## Check the result
 
