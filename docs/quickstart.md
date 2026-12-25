@@ -9,6 +9,8 @@
 3. Select **Clean example**. Both tracks share a release and its barcode. Expect zero findings. Try changing the second product ID to `demo-02` and validate again. Expect one conflicting-barcode error.
 4. [Can a single keep its ISRC on an album?](https://neurokai.github.io/music-catalog-toolkit/?example=single) Select **Single + album** offline. The same recording appears on two releases with different barcodes. Expect **0 errors and 1 review**. Confirm the audio matches. Now replace the second barcode with `036000291452` and validate. Sharing the barcode across these releases adds one error.
 
+Export has both `title` (release) and `track_title` (recording)? Copy the file and rename only the headers to `release` and `title`, respectively, after verifying their meaning. [Try the before/after sample](rules.md#map-release-and-track-titles-before-validation) to see why the same barcode changes from review to error.
+
 Choose **Download offline validator** to save a standalone HTML file. Open it locally without an internet connection. Only the built-in examples are saved with the page. JSON reports stay in English across languages.
 
 ## Português
@@ -18,6 +20,8 @@ Choose **Download offline validator** to save a standalone HTML file. Open it lo
 3. Selecione **Exemplo válido**. As duas faixas pertencem ao mesmo lançamento e compartilham o código de barras. O resultado deve ficar zerado. Altere o segundo identificador de produto para `demo-02` e clique em **Validar**. Agora o validador deve indicar um conflito de código de barras.
 4. [O single mantém o ISRC quando entra no álbum?](https://neurokai.github.io/music-catalog-toolkit/?example=single#pt) Se estiver offline, selecione **Single + álbum**. A mesma gravação aparece em dois lançamentos com códigos de barras diferentes. Espere **0 erros e 1 revisão**. Confira se o áudio é o mesmo. Agora troque o segundo código de barras por `036000291452` e valide. Usar o mesmo código nos dois lançamentos acrescenta um erro.
 
+O arquivo tem `title` (lançamento) e `track_title` (faixa)? Faça uma cópia, confirme o significado e renomeie somente os cabeçalhos para `release` e `title`, respectivamente. [Teste o exemplo antes e depois](rules.md#map-release-and-track-titles-before-validation) para ver por que o mesmo código de barras passa de revisão para erro.
+
 Clique em **Baixar validador offline** e abra o arquivo HTML sem conexão. A página salva inclui apenas os exemplos fictícios. O relatório JSON continua em inglês.
 
 ## Español
@@ -26,6 +30,8 @@ Clique em **Baixar validador offline** e abra o arquivo HTML sem conexão. A pá
 2. Revisa el ISRC repetido. Los títulos sugieren grabaciones diferentes. Comprueba el origen antes de asignar otro código. Una misma grabación en dos lanzamientos puede conservar su ISRC.
 3. Selecciona **Ejemplo válido**. Ambas pistas pertenecen al mismo lanzamiento y comparten código de barras. El resultado debe quedar en cero. Cambia el segundo identificador de producto a `demo-02` y pulsa **Validar**. Deberías ver un conflicto de código de barras.
 4. [¿Conserva el sencillo su ISRC al incluirlo en un álbum?](https://neurokai.github.io/music-catalog-toolkit/?example=single#es) Sin conexión, selecciona **Sencillo + álbum**. La misma grabación aparece en dos lanzamientos con códigos de barras distintos. Verás **0 errores y 1 revisión**. Comprueba que el audio sea el mismo. Ahora cambia el segundo código de barras a `036000291452` y valida. Usar el mismo código en ambos lanzamientos añade un error.
+
+¿El archivo tiene `title` (lanzamiento) y `track_title` (pista)? Haz una copia, confirma su significado y cambia solo los encabezados a `release` y `title`, respectivamente. [Prueba el ejemplo antes y después](rules.md#map-release-and-track-titles-before-validation) para ver por qué el mismo código de barras pasa de revisión a error.
 
 Pulsa **Descargar validador sin conexión** y abre el archivo HTML sin internet. La página guardada solo incluye los ejemplos ficticios. El informe JSON se mantiene en inglés.
 

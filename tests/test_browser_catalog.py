@@ -146,6 +146,22 @@ assert.throws(() => decodeCatalog(Buffer.from([0xff])), TypeError);
                 if severity and "0036000291453" not in data:
                     self.assertIn("0036000291452 / 036000291452", actual[0]["message"])
 
+    def test_documented_release_and_track_header_mapping(self):
+        rules = (ROOT / "docs/rules.md").read_text(encoding="utf-8")
+        section = rules.split("### Map release and track titles before validation", 1)[1]
+        section = section.split("## Findings", 1)[0]
+        samples = section.split("```csv\n")[1:]
+        self.assertEqual(len(samples), 2)
+        before, after = (sample.split("```", 1)[0] for sample in samples)
+        self.assertEqual(before.splitlines()[1:], after.splitlines()[1:])
+        for data, status, severity, message in (
+            (before, 0, "review", "incomplete release identity"),
+            (after, 1, "error", "shared by different releases"),
+        ):
+            actual, _ = self.check_both(data, status)
+            self.assertEqual([item["severity"] for item in actual], [severity])
+            self.assertIn(message, actual[0]["message"])
+
     def test_track_isrc_alias(self):
         for header in ("track_isrc", "Track_ISRC"):
             with self.subTest(header=header):
