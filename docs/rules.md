@@ -3,7 +3,8 @@
 The command and browser preview report the same ordered findings for inputs
 the preview can open. The browser and the CLI, bundled checker and Action on
 `main` accept UTF-8 with or without a BOM and UTF-16 with a little-endian or
-big-endian BOM. Without a BOM, decoding uses strict UTF-8. Version 0.2.1
+big-endian BOM. UTF-32 with a BOM is rejected as an unsupported encoding,
+not interpreted as CSV. Without a BOM, decoding uses strict UTF-8. Version 0.2.1
 requires a UTF-8 copy. The preview limit is 2 million UTF-16 code units for
 both files and pasted text. Use the CLI for larger catalogs.
 Neither validates rights, registration,
