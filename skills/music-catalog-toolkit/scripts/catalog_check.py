@@ -28,9 +28,18 @@ def _columns(header):
             for key, aliases in ALIASES.items()}
 
 
-def _readers(stream):
+def _header_start(stream):
+    # Bound the probe to the longest quoted separator directive plus CRLF.
+    first = stream.readline(9).rstrip("\r\n").lower()
     for delimiter in DELIMITERS:
-        stream.seek(0)
+        if first in (f"sep={delimiter}", f'"sep={delimiter}"'):
+            return stream.tell(), (delimiter,)
+    return 0, DELIMITERS
+
+
+def _readers(stream, start, delimiters):
+    for delimiter in delimiters:
+        stream.seek(start)
         parser = csv.reader(stream, delimiter=delimiter, strict=True)
         try:
             header = next((record for record in parser if record), [])
@@ -57,7 +66,8 @@ def _catalog_text(raw):
 def check(path):
     """Return ordered findings for a UTF-8 or BOM-marked UTF-16 catalog."""
     with open(path, "rb") as raw, _catalog_text(raw) as stream:
-        candidates = list(_readers(stream))
+        start, delimiters = _header_start(stream)
+        candidates = list(_readers(stream, start, delimiters))
         if not candidates:
             raise csv.Error("Invalid CSV quoting in header")
 
@@ -77,7 +87,7 @@ def check(path):
             return [("error", "Missing required columns: " + ", ".join(missing))]
 
         columns = {key: positions[0] for key, positions in names.items() if positions}
-        stream.seek(0)
+        stream.seek(start)
         parser = csv.reader(stream, delimiter=delimiter, strict=True)
         records = (record for record in parser if record)
         next(records)

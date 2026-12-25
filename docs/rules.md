@@ -32,6 +32,24 @@ alias per field. Keep barcodes as text so leading zeros are not lost. Provide a
 complete release ID column if different releases may share a title. A present
 but empty release ID is unknown, not a fallback to release title.
 
+### Spreadsheet separator line
+
+If your export begins with `sep=;`, paste this example into the
+[browser validator](https://neurokai.github.io/music-catalog-toolkit/) and
+select **Validate**. Expect zero errors and zero reviews.
+
+```text
+sep=;
+title;isrc;upc
+"First Light; Studio";ZZAAA2600001;036000291452
+```
+
+The browser and the checkers on `main` use the declared separator instead
+of guessing. The first line must contain only `sep=` followed by a comma,
+semicolon or actual tab. The prefix is case-insensitive. Double quotes around
+the whole line are optional. The header still counts as record 1. For version 0.2.1,
+remove the separator line from a UTF-8 copy before running the command.
+
 ### Example with aliases
 
 The [semicolon example](../examples/catalog-demo-semicolon.csv) covers every

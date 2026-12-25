@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The browser, CLI, bundled catalog checker and Action recognize a leading spreadsheet separator line such as `sep=;` before the CSV header.
+
 - Catalog conflict checks compare a valid UPC-A and the equivalent zero-prefixed EAN-13 without rewriting either value; findings retain both input spellings.
 
 - The CLI, bundled checker and Action now read UTF-16 catalog exports with a byte order mark, including tab-separated files.
