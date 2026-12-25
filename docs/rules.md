@@ -47,6 +47,38 @@ Here `Track Title` supplies the recording title, `Album` the release title,
 headers produces an ambiguous column error, even if the values match.
 Unrecognized headers such as `track_isrc_extra` are ignored.
 
+### Map release and track titles before validation
+
+Some catalog templates use `title` for the release and `track_title` for the
+recording. This validator interprets `title` as the track title and does not
+recognize `track_title`. For such a template, make a copy and rename ONLY the
+headers: `title` to `release`, then `track_title` to `title`. Confirm the meaning
+of each source column first. Do not rename `title` if it already denotes a track.
+
+For example, this synthetic export produces one review (unknown release
+identity) rather than a barcode conflict:
+
+```csv
+title,track_title,isrc,upc
+Paper Sun,First Light,ZZAAA2600001,036000291452
+Night Sky,Second Light,ZZAAA2600002,036000291452
+```
+
+After mapping the headers, the same rows produce one error because the same
+barcode is assigned to distinct releases:
+
+```csv
+release,title,isrc,upc
+Paper Sun,First Light,ZZAAA2600001,036000291452
+Night Sky,Second Light,ZZAAA2600002,036000291452
+```
+
+Paste either sample into the [browser validator](https://neurokai.github.io/music-catalog-toolkit/)
+or save it as UTF-8 CSV for the CLI. Preserve the original values and leading
+zeros. If distinct releases can share a title, use a complete `release_id`
+column instead of relying on titles. Use a catalog with one row per track on
+each release, not a royalty statement with repeated transaction rows.
+
 ## Findings
 
 | Severity | Rule |
