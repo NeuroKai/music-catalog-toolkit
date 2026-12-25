@@ -116,6 +116,21 @@ window.onload = verify;
 
 @unittest.skipUnless(BROWSER, "Set CATALOG_BROWSER to a compatible browser executable")
 class PreviewTests(unittest.TestCase):
+    def test_shared_single_links(self):
+        url = (ROOT / "docs/index.html").as_uri()
+        for suffix, expected in (
+            ("?example=single", "0 errors · 1 review"),
+            ("?example=single&extra=1#pt", "0 erros · 1 revisão"),
+            ("?extra=1&example=single#es", "0 errores · 1 revisión"),
+            ("?other=single&example=unknown", "3 errors · 1 review"),
+        ):
+            with self.subTest(suffix=suffix), tempfile.TemporaryDirectory() as tmp:
+                run = subprocess.run([
+                    BROWSER, "--headless", "--disable-background-networking",
+                    f"--user-data-dir={tmp}/profile", "--dump-dom", url + suffix,
+                ], capture_output=True, text=True, timeout=40, check=True)
+                self.assertIn(f'>{expected}</div>', run.stdout)
+
     def test_narrow_and_wide_preview(self):
         source = html.escape((ROOT / "docs/index.html").read_text(encoding="utf-8"))
         for width in (390, 1280):

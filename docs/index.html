@@ -459,7 +459,9 @@ save.onclick = () => {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 };
-if (location.search === "?example=single") input.value = byId("single-album").content.textContent;
+if (new URLSearchParams(location.search).get("example") === "single") {
+  input.value = byId("single-album").content.textContent;
+}
 selectLanguage(location.hash.slice(1));
 </script>
 </body>
