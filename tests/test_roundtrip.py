@@ -52,6 +52,10 @@ for (const encode of [marked, text => marked(text).swap16()]) {
 }
 assert.equal(readCopy(Buffer.from(tsv, "utf16le")).values, null);
 assert.throws(() => readCopy(Uint8Array.of(255)), TypeError);
+const utf32le = Buffer.from([0xff, 0xfe, 0, 0, 0x74, 0, 0, 0]);
+assert.throws(() => readCopy(utf32le), TypeError);
+assert.throws(() => readCopy(Buffer.from(utf32le).swap32()), TypeError);
+
 assert.deepEqual(compare(sample.replace(/,0+/g, ",")), Array(4).fill("lost"));
 assert.deepEqual(compare(sample.replace("0123456789012","123456789012")), ["same","lost","same","same"]);
 for (const value of ["", "7.0", "07x", "<img>", "0007 ", "00007"])

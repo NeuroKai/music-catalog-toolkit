@@ -85,6 +85,12 @@ assert.equal(decodeCatalog(Buffer.from("\ufeff" + text)), text);
 assert.throws(() => decodeCatalog(little.subarray(2)), TypeError);
 assert.throws(() => decodeCatalog(Buffer.from([0xff, 0xfe, 0x00, 0xd8])), TypeError);
 assert.throws(() => decodeCatalog(Buffer.from([0xff])), TypeError);
+// UTF-32 LE shares UTF-16 LE's two-byte prefix. Neither UTF-32 BOM
+// is a supported encoding, and the result must not become a CSV report.
+const utf32le = Buffer.from([0xff, 0xfe, 0, 0, 0x74, 0, 0, 0]);
+assert.throws(() => decodeCatalog(utf32le), TypeError);
+assert.throws(() => decodeCatalog(Buffer.from(utf32le).swap32()), TypeError);
+
 """
         engine = script.split("const byId =", 1)[0]
         subprocess.run(["node", "-e", engine + checks], check=True, timeout=10)

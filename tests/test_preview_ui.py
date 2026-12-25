@@ -74,6 +74,14 @@ async function verify() {
     ]}});
     await loadBytes(bytes);
     expect(get('csv').value === tsv && summary() === '0 errors · 0 reviews', 'Unicode text');
+    const utf32le = Uint8Array.from([255, 254, 0, 0, ...Array.from(tsv, c => [c.charCodeAt(0), 0, 0, 0]).flat()]);
+    const utf32be = Uint8Array.from([0, 0, 254, 255, ...Array.from(tsv, c => [0, 0, 0, c.charCodeAt(0)]).flat()]);
+    for (const unsupported of [utf32le, utf32be]) {
+      await loadBytes(unsupported);
+      expect(get('save').disabled && summary().includes('Could not read'), 'Unsupported UTF-32 is a read error');
+    }
+    await loadBytes(bytes);
+    expect(summary() === '0 errors · 0 reviews' && !get('save').disabled, 'Recover with UTF-16');
     await loadBytes(bytes.slice(0, -1));
     expect(get('save').disabled && summary().includes('UTF-16'), 'Truncated Unicode text');
     const invalid = new File([new Uint8Array([255])], 'invalid.csv');
