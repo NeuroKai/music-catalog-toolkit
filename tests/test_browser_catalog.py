@@ -105,6 +105,25 @@ assert.throws(() => decodeCatalog(Buffer.from(utf32le).swap32()), TypeError);
                 results, _ = self.check_both("\ufeff\r\n" + header + "\r\n" + record + "\r\n" + other, 0)
                 self.assertEqual(results, [])
 
+    def test_spreadsheet_separator_directive(self):
+        for sep, line, newline in [
+            (",", "sep=,", "\n"), (";", "sep=;", "\r\n"),
+            (";", '"SEP=;"', "\r\n"), ("\t", "sep=\t", "\r"),
+        ]:
+            with self.subTest(line=line):
+                header = sep.join(["title", "isrc", "upc"])
+                row = sep.join(['"First; Light"', "ZZAAA2600001", "036000291452"])
+                data = "\ufeff" + newline.join([line, header, row])
+                self.assertEqual(self.check_both(data, 0)[0], [])
+                findings, _ = self.check_both(data + newline + "short", 1)
+                self.assertEqual(findings, [{"severity": "error", "message": "Malformed CSV record 3"}])
+
+    def test_separator_must_be_standalone_and_match_header(self):
+        for line in ("sep=;", "sep=|", "sep=,extra", "sep=,\nsep=,"):
+            with self.subTest(line=line):
+                findings, _ = self.check_both(line + "\nisrc,upc\nZZAAA2600001,036000291452", 1)
+                self.assertIn("Missing required columns", findings[0]["message"])
+
     def test_shipped_catalogs_and_aliases(self):
         examples = ROOT / "examples"
         expected = json.loads((examples / "catalog-demo.report.json").read_text(encoding="utf-8"))

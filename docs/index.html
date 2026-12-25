@@ -220,8 +220,11 @@ function checkCatalog(raw, display = null) {
     throw new Error(wording("Preview limit: 2 million characters. Use the Python CLI for large files.", "Limite de 2 milhões de caracteres. Use a linha de comando para arquivos maiores.", "Límite de 2 millones de caracteres. Usa la línea de comandos para archivos más grandes."));
   }
   raw = raw.replace(/^\uFEFF/, "");
+  const directive = raw.match(/^(?:sep=([,;\t])|"sep=([,;\t])")(?:\r\n?|\n|$)/i);
+  const delimiters = directive ? [directive[1] || directive[2]] : DELIMITERS;
+  if (directive) raw = raw.slice(directive[0].length);
   const candidates = [];
-  for (const delimiter of DELIMITERS) {
+  for (const delimiter of delimiters) {
     let header;
     try { header = parseCSV(raw, delimiter).next().value || []; }
     catch (error) { continue; }

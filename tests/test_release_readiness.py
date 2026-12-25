@@ -29,6 +29,8 @@ class ReleaseReadinessTests(unittest.TestCase):
                 with self.subTest(encoding=encoding):
                     path.write_bytes(("\ufeff" + data).encode(encoding))
                     self.assertEqual(check(path), expected)
+                    path.write_bytes(('\ufeff"sep=\t"\r\n' + data).encode(encoding))
+                    self.assertEqual(check(path), expected)
 
     def test_invalid_catalog_encoding(self):
         with tempfile.TemporaryDirectory() as tmp:
