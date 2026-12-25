@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Catalog conflict checks compare a valid UPC-A and the equivalent zero-prefixed EAN-13 without rewriting either value; findings retain both input spellings.
+
 - The CLI, bundled checker and Action now read UTF-16 catalog exports with a byte order mark, including tab-separated files.
 
 - The bundled migration auditor accepts the same ISRC headers as the standalone tool. Thanks to [Eljees](https://github.com/NeuroKai/music-catalog-guard/pull/3) for the upstream fix.

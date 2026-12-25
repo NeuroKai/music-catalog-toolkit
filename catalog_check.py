@@ -91,6 +91,7 @@ def _check_records(records, width, columns):
     findings = []
     upc_releases = defaultdict(set)
     upc_counts = defaultdict(int)
+    upc_forms = defaultdict(set)
     incomplete_upcs = set()
     isrc_titles = defaultdict(list)
     has_records = False
@@ -105,14 +106,19 @@ def _check_records(records, width, columns):
         if not upc:
             findings.append(("error", f"{title}: missing UPC"))
         else:
-            if not _valid_barcode(upc):
+            valid = _valid_barcode(upc)
+            if not valid:
                 findings.append(("error", f"{title}: invalid UPC {upc}"))
-            upc_counts[upc] += 1
+            # Compare valid UPC-A and zero-prefixed EAN-13 as the same GTIN.
+            # Retain the input spellings for reporting; never repair invalid values.
+            key = upc.zfill(13) if valid else upc
+            upc_forms[key].add(upc)
+            upc_counts[key] += 1
             identity = col(record, "release_id" if "release_id" in columns else "release")
             if identity:
-                upc_releases[upc].add(identity)
+                upc_releases[key].add(identity)
             else:
-                incomplete_upcs.add(upc)
+                incomplete_upcs.add(key)
         if not isrc:
             findings.append(("error", f"{title}: missing ISRC"))
         else:
@@ -125,14 +131,16 @@ def _check_records(records, width, columns):
 
     if not has_records:
         return [("error", "Catalog contains no data rows")]
-    for upc, releases in sorted(upc_releases.items()):
+    labels = {key: " / ".join(sorted(forms)) for key, forms in upc_forms.items()}
+    for key in sorted(upc_releases, key=labels.__getitem__):
+        releases = upc_releases[key]
         if len(releases) > 1:
-            findings.append(("error", f"UPC {upc} shared by different releases: "
+            findings.append(("error", f"UPC {labels[key]} shared by different releases: "
                              + ", ".join(sorted(releases))))
-    for upc in sorted(incomplete_upcs):
-        count = upc_counts[upc]
-        if count > 1 and _valid_barcode(upc):
-            findings.append(("review", f"UPC {upc} appears on {count} rows with incomplete "
+    for key in sorted(incomplete_upcs, key=labels.__getitem__):
+        count = upc_counts[key]
+        if count > 1 and _valid_barcode(key):
+            findings.append(("review", f"UPC {labels[key]} appears on {count} rows with incomplete "
                              "release identity; add a complete release_id column to verify"))
     for isrc, titles in sorted(isrc_titles.items()):
         if len(titles) > 1:

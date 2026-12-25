@@ -260,13 +260,16 @@ function checkCatalog(raw, display = null) {
     const upc = value(record, "upc"), isrc = value(record, "isrc");
     if (!upc) emit("error", title + ": missing UPC", pt + ": UPC ausente", es + ": falta UPC");
     else {
-      if (!validBarcode(upc)) emit("error", title + ": invalid UPC " + upc, pt + ": UPC inválido " + upc, es + ": UPC inválido " + upc);
-      const group = upcs.get(upc) || {identities: new Set(), count: 0, incomplete: false};
+      const valid = validBarcode(upc);
+      if (!valid) emit("error", title + ": invalid UPC " + upc, pt + ": UPC inválido " + upc, es + ": UPC inválido " + upc);
+      const key = valid ? upc.padStart(13, "0") : upc;
+      const group = upcs.get(key) || {identities: new Set(), forms: new Set(), count: 0, incomplete: false};
       const identity = value(record, names.release_id.length ? "release_id" : "release");
+      group.forms.add(upc);
       group.count++;
       if (identity) group.identities.add(identity);
       else group.incomplete = true;
-      upcs.set(upc, group);
+      upcs.set(key, group);
     }
     if (!isrc) emit("error", title + ": missing ISRC", pt + ": ISRC ausente", es + ": falta ISRC");
     else {
@@ -280,9 +283,10 @@ function checkCatalog(raw, display = null) {
     }
   }
   if (number === 1) emit("error", "Catalog contains no data rows", "Catálogo sem linhas de dados", "Catálogo sin filas de datos");
-  const upcKeys = [...upcs.keys()].sort(compareText);
-  for (const upc of upcKeys) {
-    const group = upcs.get(upc);
+  const labels = new Map([...upcs].map(([key, group]) => [key, [...group.forms].sort(compareText).join(" / ")]));
+  const upcKeys = [...upcs.keys()].sort((a, b) => compareText(labels.get(a), labels.get(b)));
+  for (const key of upcKeys) {
+    const group = upcs.get(key), upc = labels.get(key);
     if (group.identities.size > 1) {
       const ids = [...group.identities].sort(compareText).join(", ");
       emit("error", "UPC " + upc + " shared by different releases: " + ids,
@@ -290,9 +294,9 @@ function checkCatalog(raw, display = null) {
         "UPC " + upc + " en lanzamientos distintos: " + ids);
     }
   }
-  for (const upc of upcKeys) {
-    const group = upcs.get(upc);
-    if (group.count > 1 && group.incomplete && validBarcode(upc)) emit("review",
+  for (const key of upcKeys) {
+    const group = upcs.get(key), upc = labels.get(key);
+    if (group.count > 1 && group.incomplete && validBarcode(key)) emit("review",
       "UPC " + upc + " appears on " + group.count + " rows with incomplete release identity; add a complete release_id column to verify",
       "UPC " + upc + " em " + group.count + " linhas. Preencha release_id em todas para conferir.",
       "UPC " + upc + " en " + group.count + " filas. Completa release_id en todas para comprobarlo.");

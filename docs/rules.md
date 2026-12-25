@@ -55,13 +55,31 @@ Unrecognized headers such as `track_isrc_extra` are ignored.
 | Error | A record has a different number of fields from the header. Identifier checks skip that malformed record. |
 | Error | UPC/EAN is missing, is not 12 or 13 ASCII digits, or fails the check digit. |
 | Error | ISRC is missing or does not have two ASCII letters, three ASCII alphanumerics and seven ASCII digits after removing whitespace and hyphens. Lowercase ASCII letters are accepted. |
-| Error | The same trimmed UPC/EAN value occurs under more than one known release identity. Several tracks with the same release identity may legitimately share a barcode. |
+| Error | The same valid UPC-A/EAN-13 identifier occurs under more than one known release identity (invalid exact duplicates can also be flagged). Several tracks with the same release identity may legitimately share a barcode. |
 | Review | A valid barcode repeats and at least one of its release identities is missing. |
 | Review | A normalized ISRC repeats. It can be legitimate when multiple releases use the same recording. |
 
 Per-record findings appear first in input order. Conflicting UPCs, UPCs with
 incomplete identities, and repeated ISRCs are then grouped and sorted within
-each rule. The checker does not merge zero-padded variants of a barcode.
+each rule. The current source and browser compare valid 12-digit UPC-A and its
+13-digit EAN representation with one additional leading zero as the same
+identifier. Both spellings appear in a finding when both occur in the input.
+Neither input is rewritten; invalid lengths and check digits still fail.
+Version 0.2.1 compares exact strings and can miss a conflict between these
+two representations. This is a release-identity check, not a substitute for
+[checking exact spreadsheet values](roundtrip.html) or verifying assignment.
+
+For example, paste these synthetic rows into the browser validator:
+
+```csv
+title,release_id,isrc,upc
+First Light,demo-01,ZZAAA2600001,036000291452
+Second Light,demo-02,ZZAAA2600002,0036000291452
+```
+
+Expect one error for distinct releases. Change `demo-02` to `demo-01`
+for zero findings, or leave the second release ID blank for one review.
+The same representation rule follows [the GTIN format guidance](https://support.gs1.org/support/solutions/articles/43000734386-are-all-gtins-unique-numbers-).
 
 ## Reports and exit status
 
