@@ -34,7 +34,7 @@ Both browser tools accept UTF-16 text with a byte order mark (BOM), including ta
 | Need | Use |
 | --- | --- |
 | A fixed Python package | [0.2.1](https://pypi.org/project/music-catalog-toolkit/0.2.1/) with an `isrc` column. [Verified scope and corrections](CHANGELOG.md#v021) |
-| An export with `track_isrc` | [Live validator](https://neurokai.github.io/music-catalog-toolkit/) or a checkout of the current source. Only one ISRC column is allowed. |
+| An export with [`Track ISRC` and `Release UPC`](https://neurokai.github.io/music-catalog-toolkit/rules.html#release-upc-and-track-isrc) or `track_isrc` | [Live validator](https://neurokai.github.io/music-catalog-toolkit/) or a checkout of the current source. Use one column per field. |
 | A reproducible automation example | [Sample CSV and workflow](https://neurokai.github.io/catalog-checks/) |
 
 ## Tools

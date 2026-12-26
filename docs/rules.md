@@ -21,16 +21,33 @@ logical records, including the header, not embedded line breaks.
 
 | Column | Required | Accepted headers |
 | --- | --- | --- |
-| Track title | No | `title`, `track`, `track title`, `song` |
-| Release title | No | `release`, `album`, `release title`, `release_title`, `product` |
+| Track title | No | `title`, `track`, `track title`, `song`, `track name` |
+| Release title | No | `release`, `album`, `release title`, `release_title`, `product`, `release name` |
 | Release ID | No | `release_id`, `release id`, `product_id`, `product id` |
-| ISRC | Yes | `isrc`, `track_isrc` |
-| UPC / EAN | Yes | `upc`, `ean`, `barcode`, `upc/ean` |
+| ISRC | Yes | `isrc`, `track_isrc`, `track isrc` |
+| UPC / EAN | Yes | `upc`, `ean`, `barcode`, `upc/ean`, `release upc` |
 
 Headers are case-insensitive; headers and values are trimmed. Use only one
 alias per field. Keep barcodes as text so leading zeros are not lost. Provide a
 complete release ID column if different releases may share a title. A present
 but empty release ID is unknown, not a fallback to release title.
+
+### Release UPC and Track ISRC
+
+Paste these rows into the [validator](https://neurokai.github.io/music-catalog-toolkit/)
+and select **Validate**. Both tracks belong to the same release, so sharing the
+barcode produces no findings. Change only the second `Paper Sun` to `Night Sky`
+and validate again. Expect one error for a barcode shared by different releases.
+
+```csv
+Release Name,Release UPC,Track Name,Track ISRC
+Paper Sun,036000291452,First Light,ZZAAA2600001
+Paper Sun,036000291452,Last Light,ZZAAA2600002
+```
+
+These four headers work in the browser and the Toolkit checker on `main`.
+For 0.2.1, replace the header line in a copy with `release,upc,title,isrc`.
+Keep one column per field. For example, `UPC` and `Release UPC` together are ambiguous.
 
 ### Spreadsheet separator line
 

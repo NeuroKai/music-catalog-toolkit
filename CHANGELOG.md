@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The Toolkit CLI, bundled checker, Action and browser recognize `Release Name`, `Release UPC`, `Track Name` and `Track ISRC`. Files with multiple headers for the same field now need a single unambiguous column.
+
 - The browser, CLI, bundled catalog checker and Action recognize a leading spreadsheet separator line such as `sep=;` before the CSV header.
 
 - Catalog conflict checks compare a valid UPC-A and the equivalent zero-prefixed EAN-13 without rewriting either value; findings retain both input spellings.
