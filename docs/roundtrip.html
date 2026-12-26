@@ -35,7 +35,7 @@ footer{border-top:1px solid #797979;margin:32px 0;padding:20px 0}
 </style>
 </head>
 <body>
-<nav><b>NEUROKAI</b><span><a href="#en">English</a><a href="#pt">Português</a><a href="#es">Español</a></span></nav>
+<nav><b>NEUROKAI</b><span><a href="#en" lang="en">English</a><a href="#pt" lang="pt-BR">Português</a><a href="#es" lang="es">Español</a></span></nav>
 <main>
 <h1 id="title"></h1>
 <noscript>Enable JavaScript to compare the synthetic CSV locally.</noscript>
@@ -128,11 +128,14 @@ const copy = {
   }
 };
 const get = id => document.getElementById(id);
+const englishTitle = document.title;
 let state = "idle", findings = null, selection = 0, isUtf16 = false;
 function render() {
   const lang = ["pt","es"].includes(location.hash.slice(1)) ? location.hash.slice(1) : "en";
   document.documentElement.lang = lang === "pt" ? "pt-BR" : lang;
   const labels = copy[lang];
+  const tabTitle = lang === "en" ? englishTitle : labels.title + " | Music Catalog Toolkit";
+  if (document.title !== tabTitle) document.title = tabTitle;
   for (const link of document.querySelectorAll("nav a")) {
     if (link.hash === "#" + lang) link.setAttribute("aria-current","true");
     else link.removeAttribute("aria-current");

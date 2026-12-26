@@ -87,9 +87,14 @@ async function verify() {
   const unicode = new Uint8Array([255, 254, ...Array.from(sample, c => [c.charCodeAt(0), 0]).flat()]);
   await load(unicode);
   expect(result().includes("All six sample values match."), "UTF-16 sample");
-  for (const lang of ["pt","es","en"]) {
+  for (const [lang, title] of [
+    ["pt", "Sua planilha apagou um zero?"],
+    ["es", "¿Tu hoja de cálculo borró un cero?"],
+    ["en", "Does your spreadsheet keep leading zeros?"],
+  ]) {
     frame.contentWindow.location.hash = lang;
     frame.contentWindow.render();
+    expect(doc.title === title + " | Music Catalog Toolkit", "spreadsheet tab title " + lang);
     expect(doc.documentElement.scrollWidth <= frame.clientWidth, "overflow " + lang);
     expect(doc.documentElement.lang.startsWith(lang), "language " + lang);
     expect(result().includes("UTF-16") && result().includes("UTF-8"), "encoding hint " + lang);

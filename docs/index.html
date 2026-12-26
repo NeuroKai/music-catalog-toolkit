@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>Music Catalog Validator · ISRC and UPC/EAN checker | NeuroKai</title>
+<title data-copy="27">Music Catalog Validator · ISRC and UPC/EAN checker | NeuroKai</title>
 <meta name="description" content="Check a CSV for missing ISRCs, invalid UPC/EAN codes and release conflicts. Try the same ISRC on a single and an album. Export JSON. Runs locally.">
 <link rel="canonical" href="https://neurokai.github.io/music-catalog-toolkit/">
 <meta property="og:title" content="Music Catalog Validator | NeuroKai">
@@ -408,7 +408,8 @@ const translations = [
   ["Single + álbum", "Sencillo + álbum"],
   ["Há um código de barras em notação científica. Importe a coluna do arquivo original como texto e exporte de novo. Nunca adivinhe os dígitos perdidos.",
    "Hay un código de barras en notación científica. Importa la columna del archivo original como texto y vuelve a exportar. Nunca adivines los dígitos perdidos."],
-  ["Teste sua planilha com um exemplo (nova aba)", "Prueba tu hoja de cálculo con un ejemplo (nueva pestaña)"]
+  ["Teste sua planilha com um exemplo (nova aba)", "Prueba tu hoja de cálculo con un ejemplo (nueva pestaña)"],
+  ["Validador de catálogo musical · ISRC e UPC/EAN | NeuroKai", "Validador de catálogo musical · ISRC y UPC/EAN | NeuroKai"]
 ];
 const originals = [...document.querySelectorAll("[data-copy]")].map(element => [element, element.textContent]);
 function selectLanguage(lang) {
