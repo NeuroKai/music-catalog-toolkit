@@ -54,7 +54,7 @@ With 0.2.1 use `isrc`. The `track_isrc` alias was added after this release.
 
 ## Reproduce the wheel verification
 
-The [release workflow](https://github.com/NeuroKai/music-catalog-toolkit/actions/runs/51233144140) records the wheel digest. The [installation workflow](../.github/workflows/verify-package.yml) uses that digest and runs the installed executable outside the source tree. To reproduce it from this checkout in a separate environment:
+The [release workflow](https://github.com/NeuroKai/music-catalog-toolkit/actions/runs/51233144140) records the wheel digest. The [installation workflow](https://github.com/NeuroKai/music-catalog-toolkit/blob/main/.github/workflows/verify-package.yml) uses that digest and runs the installed executable outside the source tree. To reproduce it from this checkout in a separate environment:
 
 ```sh
 python -m pip install --no-deps --only-binary=:all: --require-hashes -r verification/release.txt
