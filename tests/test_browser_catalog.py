@@ -19,7 +19,7 @@ const output = {
 };
 const csv = { value: fs.readFileSync(process.argv[1], 'utf8') };
 const document = {
-  getElementById(id) { return {out: output, csv, summary: {}, save: {}}[id]; },
+  getElementById(id) { return {out: output, csv, summary: {}, save: {}, notation: {}}[id]; },
   createElement(tag) {
     assert.equal(tag, 'li');
     return { set innerHTML(_) { throw new Error('Findings must be text'); } };
@@ -123,6 +123,10 @@ assert.throws(() => decodeCatalog(Buffer.from(utf32le).swap32()), TypeError);
             with self.subTest(line=line):
                 findings, _ = self.check_both(line + "\nisrc,upc\nZZAAA2600001,036000291452", 1)
                 self.assertIn("Missing required columns", findings[0]["message"])
+
+    def test_scientific_barcode_keeps_original_error(self):
+        results, _ = self.check_both("isrc,barcode\nZZAAA2600001,3.60E+10\n", 1)
+        self.assertEqual(results, [{"severity": "error", "message": "row 2: invalid UPC 3.60E+10"}])
 
     def test_shipped_catalogs_and_aliases(self):
         examples = ROOT / "examples"

@@ -118,7 +118,7 @@ identifier. Both spellings appear in a finding when both occur in the input.
 Neither input is rewritten; invalid lengths and check digits still fail.
 Version 0.2.1 compares exact strings and can miss a conflict between these
 two representations. This is a release-identity check, not a substitute for
-[checking exact spreadsheet values](roundtrip.html) or verifying assignment.
+[checking exact spreadsheet values](https://neurokai.github.io/music-catalog-toolkit/roundtrip.html) or verifying assignment.
 
 For example, paste these synthetic rows into the browser validator:
 
