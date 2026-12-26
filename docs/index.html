@@ -91,7 +91,13 @@ First Light,album-02,ZZAAA2600001,5901234123457</template>
 </section>
 <section>
   <div class="row"><h2 data-copy="12">Validation report</h2><span class="meta" data-copy="13">02 / OUTPUT</span></div>
-  <div id="summary" role="status" aria-live="polite"></div>
+  <div role="status" aria-live="polite">
+    <div id="summary"></div>
+    <p id="notation" hidden>
+      <span data-copy="25">A barcode is in scientific notation. Reimport the original barcode column as text and export again. Never guess missing digits.</span>
+      <a id="roundtrip" href="https://neurokai.github.io/music-catalog-toolkit/roundtrip.html" target="_blank" rel="noopener noreferrer" data-copy="26">Test your spreadsheet with a sample (new tab)</a>
+    </p>
+  </div>
   <ul id="out" aria-label="Findings" tabindex="0"></ul>
   <button id="save" disabled data-copy="14">Download JSON</button>
   <p><small data-copy="15">JSON reports use English and may contain titles and identifiers. Keep private data off public issue trackers.</small></p>
@@ -210,7 +216,7 @@ function compareText(left, right) {
 
 // Keep the exported English JSON identical to the CLI. Translate only the
 // visible rows from their original values, without parsing user-supplied text.
-function checkCatalog(raw, display = null) {
+function checkCatalog(raw, display = null, hints = {}) {
   const results = [];
   function emit(severity, message, pt, es) {
     if (display && display.length < 100) display.push(wording(message, pt, es));
@@ -269,7 +275,10 @@ function checkCatalog(raw, display = null) {
     if (!upc) emit("error", title + ": missing UPC", pt + ": UPC ausente", es + ": falta UPC");
     else {
       const valid = validBarcode(upc);
-      if (!valid) emit("error", title + ": invalid UPC " + upc, pt + ": UPC inválido " + upc, es + ": UPC inválido " + upc);
+      if (!valid) {
+        if (/^[+-]?\d+(?:[.,]\d+)?e[+-]?\d+$/i.test(upc)) hints.scientific = true;
+        emit("error", title + ": invalid UPC " + upc, pt + ": UPC inválido " + upc, es + ": UPC inválido " + upc);
+      }
       const key = valid ? upc.padStart(13, "0") : upc;
       const group = upcs.get(key) || {identities: new Set(), forms: new Set(), count: 0, incomplete: false};
       const identity = value(record, names.release_id.length ? "release_id" : "release");
@@ -333,6 +342,7 @@ function invalidate(message = null) {
   revision++;
   report = null;
   output.replaceChildren();
+  byId("notation").hidden = true;
   notice = message;
   summary.textContent = notice ? wording(...notice) : "";
   save.disabled = true;
@@ -340,9 +350,11 @@ function invalidate(message = null) {
 
 function run() {
   const visible = [];
+  const hints = {};
   invalidate();
   try {
-    report = checkCatalog(input.value, visible);
+    report = checkCatalog(input.value, visible, hints);
+    byId("notation").hidden = !hints.scientific;
   } catch (error) {
     summary.textContent = error.message;
     return;
@@ -393,7 +405,10 @@ const translations = [
   ["Guia rápido", "Guía rápida"],
   ["Baixar validador offline", "Descargar validador sin conexión"],
   ["CSV de exemplo", "CSV de ejemplo"],
-  ["Single + álbum", "Sencillo + álbum"]
+  ["Single + álbum", "Sencillo + álbum"],
+  ["Há um código de barras em notação científica. Importe a coluna do arquivo original como texto e exporte de novo. Nunca adivinhe os dígitos perdidos.",
+   "Hay un código de barras en notación científica. Importa la columna del archivo original como texto y vuelve a exportar. Nunca adivines los dígitos perdidos."],
+  ["Teste sua planilha com um exemplo (nova aba)", "Prueba tu hoja de cálculo con un ejemplo (nueva pestaña)"]
 ];
 const originals = [...document.querySelectorAll("[data-copy]")].map(element => [element, element.textContent]);
 function selectLanguage(lang) {
@@ -407,6 +422,7 @@ function selectLanguage(lang) {
     else anchor.removeAttribute("aria-current");
   }
   byId("guide").hash = wording("english", "português", "español");
+  byId("roundtrip").hash = locale;
   output.setAttribute("aria-label", wording("Findings", "Ocorrências", "Resultados"));
   if (notice) summary.textContent = wording(...notice);
   else run();

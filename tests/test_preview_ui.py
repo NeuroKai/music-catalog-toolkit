@@ -37,6 +37,24 @@ async function verify() {
       expect(doc.documentElement.scrollWidth <= frame.clientWidth, 'Localized overflow');
     }
     expect(get('offline').getAttribute('href') === './index.html', 'Offline source must be static');
+    expect(get('notation').hidden, 'No notation hint for a bad check digit');
+    const sample = 'title;isrc;upc\nFirst Light;ZZAAA2600001;3,60e+10';
+    get('csv').value = sample;
+    get('validate').click();
+    for (const [lang, phrase] of [['pt', 'notação científica'], ['es', 'notación científica'], ['en', 'scientific notation']]) {
+      select(lang);
+      expect(!get('notation').hidden && get('notation').textContent.includes(phrase), 'Localized barcode advice');
+      expect(get('roundtrip').href === 'https://neurokai.github.io/music-catalog-toolkit/roundtrip.html#' + lang, 'Sample link');
+      expect(get('csv').value === sample && doc.documentElement.scrollWidth <= frame.clientWidth, 'Unchanged input and layout');
+    }
+    get('csv').value = 'title,isrc,barcode\n3.60E+10,ZZAAA2600001,123';
+    get('csv').dispatchEvent(new Event('input'));
+    expect(get('notation').hidden, 'Hide stale advice on edit');
+    get('validate').click();
+    expect(get('notation').hidden, 'Ignore scientific notation in a title');
+    get('csv').value = sample.replace('3,60e+10', '3.60E+10');
+    get('validate').click();
+    expect(!get('notation').hidden, 'Decimal point in scientific notation');
     get('single').click();
     expect(summary() === '0 errors · 1 review', 'Same recording on two releases');
     select('pt');
