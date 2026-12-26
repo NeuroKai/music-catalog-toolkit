@@ -25,12 +25,13 @@ async function verify() {
     expect(summary() === '3 errors · 1 review', 'Initial demo');
     const select = frame.contentWindow.selectLanguage;
     const original = get('csv').value;
-    for (const [lang, name, totals, error] of [
-      ['pt', 'Exemplo válido', '3 erros · 1 revisão', 'UPC inválido'],
-      ['es', 'Ejemplo válido', '3 errores · 1 revisión', 'UPC inválido'],
-      ['en', 'Clean example', '3 errors · 1 review', 'invalid UPC'],
+    for (const [lang, name, totals, error, title] of [
+      ['pt', 'Exemplo válido', '3 erros · 1 revisão', 'UPC inválido', 'Validador de catálogo musical · ISRC e UPC/EAN'],
+      ['es', 'Ejemplo válido', '3 errores · 1 revisión', 'UPC inválido', 'Validador de catálogo musical · ISRC y UPC/EAN'],
+      ['en', 'Clean example', '3 errors · 1 review', 'invalid UPC', 'Music Catalog Validator · ISRC and UPC/EAN checker'],
     ]) {
       select(lang);
+      expect(doc.title === title + ' | NeuroKai', 'Validator tab title ' + lang);
       expect(get('clean').textContent === name, 'Translated sample button');
       expect(get('csv').value === original, 'Catalog changed on language selection');
       expect(summary() === totals && get('out').textContent.includes(error), 'Localized report');
