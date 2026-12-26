@@ -191,6 +191,32 @@ assert.throws(() => decodeCatalog(Buffer.from(utf32le).swap32()), TypeError);
             self.assertEqual([item["severity"] for item in actual], [severity])
             self.assertIn(message, actual[0]["message"])
 
+    def test_release_and_track_export(self):
+        rules = (ROOT / "docs/rules.md").read_text(encoding="utf-8")
+        section = rules.split("### Release UPC and Track ISRC", 1)[1]
+        data = section.split("```csv\n", 1)[1].split("```", 1)[0]
+        self.assertEqual(self.check_both(data, 0)[0], [])
+        conflict = data.replace("Paper Sun,036000291452,Last", "Night Sky,036000291452,Last")
+        findings, _ = self.check_both(conflict, 1)
+        self.assertEqual(findings, [{
+            "severity": "error",
+            "message": "UPC 036000291452 shared by different releases: Night Sky, Paper Sun",
+        }])
+        missing = data.replace("ZZAAA2600002", "").replace("Track ISRC", " track ISRC ")
+        self.assertEqual(self.check_both(missing, 1)[0], [
+            {"severity": "error", "message": "Last Light: missing ISRC"},
+        ])
+
+    def test_release_and_track_headers_require_exact_unambiguous_names(self):
+        data = "Release UPC;Track ISRC\n036000291452;ZZAAA2600001\n"
+        for header, field, value in (("upc", "upc", "036000291452"), ("track_isrc", "isrc", "ZZAAA2600001")):
+            with self.subTest(header=header):
+                duplicate = header + ";" + data.replace("\n", "\n" + value + ";", 1)
+                findings, _ = self.check_both(duplicate, 1)
+                self.assertEqual(findings[0]["message"], "Ambiguous columns: " + field)
+        partial = data.replace("Release UPC", "Release UPC status").replace("Track ISRC", "Track ISRC notes")
+        self.assertEqual(self.check_both(partial, 1)[0][0]["message"], "Missing required columns: isrc, upc")
+
     def test_track_isrc_alias(self):
         for header in ("track_isrc", "Track_ISRC"):
             with self.subTest(header=header):

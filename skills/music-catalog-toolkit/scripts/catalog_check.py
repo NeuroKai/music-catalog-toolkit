@@ -13,11 +13,11 @@ from upc import is_valid_ean13, is_valid_upc
 
 DELIMITERS = (",", ";", "\t")
 ALIASES = {
-    "title": ("title", "track", "track title", "song"),
-    "release": ("release", "album", "release title", "release_title", "product"),
+    "title": ("title", "track", "track title", "song", "track name"),
+    "release": ("release", "album", "release title", "release_title", "product", "release name"),
     "release_id": ("release_id", "release id", "product_id", "product id"),
-    "isrc": ("isrc", "track_isrc"),
-    "upc": ("upc", "ean", "barcode", "upc/ean"),
+    "isrc": ("isrc", "track_isrc", "track isrc"),
+    "upc": ("upc", "ean", "barcode", "upc/ean", "release upc"),
 }
 REQUIRED = ("isrc", "upc")
 
