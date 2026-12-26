@@ -13,7 +13,7 @@
 ## Try a catalog in 60 seconds
 
 1. [Open the validator](https://neurokai.github.io/music-catalog-toolkit/). The built-in CSV has **3 errors and 1 review**. No account or installation required.
-2. Select **Clean example** to see why two tracks on the same release can share a barcode. Change one product ID and validate again to see the conflict.
+2. [Can two tracks share a UPC?](https://neurokai.github.io/music-catalog-toolkit/?example=clean) Yes, when they belong to the same release. Expect zero findings. Change the second `demo-01` to `demo-02` and validate again to see one barcode conflict.
 3. Releasing a single again on an album? [Try the same ISRC on both releases](https://neurokai.github.io/music-catalog-toolkit/?example=single). Expect one review and zero errors. Confirm it is the same recording before changing any codes.
 4. Open a local CSV (UTF-8 or UTF-16 with BOM) or paste rows. Download the JSON report for follow-up. Reports can contain titles and identifiers. Keep private reports local.
 
