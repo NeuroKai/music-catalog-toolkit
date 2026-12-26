@@ -49,14 +49,22 @@ Pulsa **Descargar validador sin conexión** y abre el archivo HTML sin internet.
 
 ## Reproduce with the command line
 
-From a checkout with the current code installed, run each command separately.
+With [the checker installed](independent-verification.md#install-without-activation), save the three CSV files in one folder. Keep their names and run the commands below from that folder. The results apply to version 0.2.1 and the current source.
+
+| Sample | Expected JSON | Exit |
+| --- | --- | --- |
+| [catalog-demo.csv](https://raw.githubusercontent.com/NeuroKai/music-catalog-toolkit/main/examples/catalog-demo.csv) | [Three errors and one review](https://raw.githubusercontent.com/NeuroKai/music-catalog-toolkit/main/examples/catalog-demo.report.json) | 1 |
+| [catalog-demo-semicolon.csv](https://raw.githubusercontent.com/NeuroKai/music-catalog-toolkit/main/examples/catalog-demo-semicolon.csv) | `[]` with alternate headers and quoted semicolons | 0 |
+| [single-album.csv](https://raw.githubusercontent.com/NeuroKai/music-catalog-toolkit/main/examples/single-album.csv) | One ISRC review | 0 |
+
+Run each command separately. If you installed without activation, use the executable path from the installation guide in place of `music-catalog-check`.
 
 ```sh
-music-catalog-check examples/catalog-demo.csv --format json
-music-catalog-check examples/catalog-demo-semicolon.csv --format json
-music-catalog-check examples/single-album.csv --format json
+music-catalog-check catalog-demo.csv --format json
+music-catalog-check catalog-demo-semicolon.csv --format json
+music-catalog-check single-album.csv --format json
 ```
 
-The [first file](../examples/catalog-demo.csv) returns [four findings](../examples/catalog-demo.report.json) and exit code 1. The [second file](../examples/catalog-demo-semicolon.csv) uses alternate headers and quoted semicolons. It returns `[]` and exit code 0. The [single and album](../examples/single-album.csv) return one ISRC review and exit code 0. See the [header table](rules.md#input).
+For a source checkout, run these commands in the `examples` folder. See the [header table](rules.md#input).
 
 [Share a reproducible result](https://github.com/NeuroKai/music-catalog-toolkit/issues/4) using the example name, version, environment, expected outcome and actual outcome. Only use synthetic data. Keep private reports and commercial identifiers off public issue trackers.

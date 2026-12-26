@@ -52,7 +52,7 @@ remove the separator line from a UTF-8 copy before running the command.
 
 ### Example with aliases
 
-The [semicolon example](../examples/catalog-demo-semicolon.csv) covers every
+The [semicolon example](https://raw.githubusercontent.com/NeuroKai/music-catalog-toolkit/main/examples/catalog-demo-semicolon.csv) covers every
 column group with one header per field.
 
 ```csv
@@ -134,9 +134,9 @@ The same representation rule follows [the GTIN format guidance](https://support.
 
 ## Reports and exit status
 
-[JSON example](../examples/catalog-demo.report.json) ·
-[CSV example](../examples/catalog-demo.report.csv) ·
-[Input](../examples/catalog-demo.csv)
+[JSON example](https://raw.githubusercontent.com/NeuroKai/music-catalog-toolkit/main/examples/catalog-demo.report.json) ·
+[CSV example](https://raw.githubusercontent.com/NeuroKai/music-catalog-toolkit/main/examples/catalog-demo.report.csv) ·
+[Input](https://raw.githubusercontent.com/NeuroKai/music-catalog-toolkit/main/examples/catalog-demo.csv)
 
 - The current source writes redirected JSON, CSV and text reports in UTF-8.
   Decode captured output as UTF-8. For the published 0.2.1 package in a virtual
