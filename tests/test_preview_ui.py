@@ -135,9 +135,12 @@ window.onload = verify;
 
 @unittest.skipUnless(BROWSER, "Set CATALOG_BROWSER to a compatible browser executable")
 class PreviewTests(unittest.TestCase):
-    def test_shared_single_links(self):
+    def test_shared_example_links(self):
         url = (ROOT / "docs/index.html").as_uri()
         for suffix, expected in (
+            ("?example=clean", "0 errors · 0 reviews"),
+            ("?example=clean#pt", "0 erros · 0 revisões"),
+            ("?example=clean#es", "0 errores · 0 revisiones"),
             ("?example=single", "0 errors · 1 review"),
             ("?example=single&extra=1#pt", "0 erros · 1 revisão"),
             ("?extra=1&example=single#es", "0 errores · 1 revisión"),
