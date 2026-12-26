@@ -121,6 +121,20 @@ Use the [composite action](action.yml) after checkout on a Linux runner with Pyt
 
 The step returns `errors` and `reviews` counts. Errors fail the check. Review-only reports pass. Invalid paths, unreadable CSV and files over 16 MiB fail without counts. The checker logs aggregate counts only. Runner logs can include the configured path. Use only approved data on your runner, keep confidential exports out of public repositories and inspect detailed findings locally. See the [executable example](.github/workflows/tests.yml) for both outcomes.
 
+### Read counts in the job summary
+
+The Action on `main` adds aggregate counts to the workflow run summary when the runner provides `GITHUB_STEP_SUMMARY`. The v0.2.1 pin above predates this feature. To use it, pin a reviewed commit containing [the summary code](scripts/check_action.py). No extra permissions or reporting step are needed.
+
+Try these synthetic files from this repository, one at a time. The summary omits paths, titles and identifiers.
+
+| Input | Errors | For review | Step |
+| --- | ---: | ---: | --- |
+| [Clean catalog](examples/catalog-demo-semicolon.csv) | 0 | 0 | Pass |
+| [Single and album](examples/single-album.csv) | 0 | 1 | Pass |
+| [Known errors](examples/catalog-demo.csv) | 3 | 1 | Fail |
+
+An unreadable or oversized input shows **Not checked** instead of zero counts. If the summary is unavailable, use the step outputs and status. Missing counts never mean a clean catalog.
+
 ## Help validate the toolkit
 
 Run the [synthetic catalog example](examples/catalog-demo.csv) using the CLI. If the results differ from your expectations, open an issue describing the input, expected output, actual output and version. Do not upload real catalog data or confidential identifiers. Independent testing and reproducible reports are welcome. See the [independent verification checklist](docs/independent-verification.md).
