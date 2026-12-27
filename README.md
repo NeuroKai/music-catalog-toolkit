@@ -107,6 +107,16 @@ Exit codes: 0 for no errors (review notes may remain), 1 for errors, 2 for inval
 
 See the [validation rules and output examples](docs/rules.md) and [synthetic benchmark](docs/benchmark.md).
 
+### Pipe a CSV into the checker
+
+With a checkout of `main`, use `--stdin` to validate the output of another command without saving an intermediate CSV. From the repository root, try this synthetic example in a POSIX shell.
+
+```sh
+printf 'title,isrc,upc\nFirst Light,ZZAAA2600001,036000291452\n' | python3 catalog_check.py --stdin --format json
+```
+
+Expect `[]` and exit 0. Change the last digit of the barcode to `3` to get one error and exit 1. The checker buffers one catalog in memory until the pipe closes. Input over 16 MiB exits 2 without a report. For larger catalogs or the published 0.2.1 package, pass a file path instead.
+
 ## Check a catalog in CI
 
 Use the [composite action](action.yml) after checkout on a Linux runner with Python 3.9+ and Bash. This example pins the reviewed v0.2.1 revision. Set `catalog` to a workspace-relative path. No package installation is required.

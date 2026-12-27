@@ -82,6 +82,30 @@ class ReleaseReadinessTests(unittest.TestCase):
                     if fmt == "csv":
                         self.assertEqual(len(report.splitlines()), 2)
 
+    def test_stdin_matches_file(self):
+        command = [sys.executable, str(ROOT / "catalog_check.py"), "--format", "json"]
+        for name in ("catalog-demo-semicolon.csv", "single-album.csv", "catalog-demo.csv"):
+            path = ROOT / "examples" / name
+            expected = subprocess.run(command + [str(path)], capture_output=True)
+            for encoding in ("utf-8", "utf-16"):
+                with self.subTest(name=name, encoding=encoding):
+                    data = path.read_text(encoding="utf-8").encode(encoding)
+                    result = subprocess.run(command + ["--stdin"], input=data, capture_output=True)
+                    self.assertEqual(result.returncode, expected.returncode, result.stderr)
+                    self.assertEqual(result.stdout, expected.stdout)
+                    self.assertEqual(result.stderr, b"")
+
+    def test_stdin_input_errors(self):
+        command = [sys.executable, str(ROOT / "catalog_check.py"), "--stdin"]
+        for data, reason in ((b"\xff", b"Unable to read"), (b"x" * (16 * 1024 * 1024 + 1), b"16 MiB")):
+            result = subprocess.run(command, input=data, capture_output=True)
+            self.assertEqual(result.returncode, 2)
+            self.assertEqual(result.stdout, b"")
+            self.assertIn(reason, result.stderr)
+        both = subprocess.run(command + ["catalog.csv"], input=b"", capture_output=True)
+        self.assertEqual(both.returncode, 2)
+        self.assertIn(b"usage:", both.stderr)
+
     def test_json_output(self):
         with tempfile.TemporaryDirectory() as tmp:
             p = Path(tmp) / "catalog.csv"
