@@ -16,6 +16,12 @@ def run(cli, catalog, output_format, cwd):
     )
 
 
+def require(condition, case):
+    # This check must also run under python -O and PYTHONOPTIMIZE.
+    if not condition:
+        raise SystemExit(f"Installed CLI check failed: {case}")
+
+
 def main():
     cli = pathlib.Path(sys.argv[1]).resolve()
     examples = pathlib.Path(__file__).resolve().parents[1] / "examples"
@@ -27,26 +33,29 @@ def main():
             encoding="utf-8",
         )
         result = run(cli, clean, "json", cwd)
-        assert result.returncode == 0 and json.loads(result.stdout) == [], result
+        require(result.returncode == 0 and json.loads(result.stdout) == [], "clean catalog")
 
         result = run(cli, examples / "catalog-demo.csv", "json", cwd)
-        assert result.returncode == 1, result
+        require(result.returncode == 1, "known findings (JSON) exit code")
         expected = json.loads((examples / "catalog-demo.report.json").read_text(encoding="utf-8"))
-        assert json.loads(result.stdout) == expected, result
+        require(json.loads(result.stdout) == expected, "known findings (JSON) content")
 
         result = run(cli, examples / "catalog-demo.csv", "csv", cwd)
-        assert result.returncode == 1, result
+        require(result.returncode == 1, "known findings (CSV) exit code")
         with (examples / "catalog-demo.report.csv").open(newline="", encoding="utf-8") as f:
-            assert list(csv.DictReader(io.StringIO(result.stdout, newline=""))) == list(csv.DictReader(f)), result
+            rows = list(csv.DictReader(io.StringIO(result.stdout, newline="")))
+            require(rows == list(csv.DictReader(f)), "known findings (CSV) content")
 
         result = run(cli, cwd / "does-not-exist.csv", "json", cwd)
-        assert result.returncode == 2 and result.stdout == "" and result.stderr.startswith("Unable to read catalog:"), result
+        require(result.returncode == 2 and result.stdout == ""
+                and result.stderr.startswith("Unable to read catalog:"), "unreadable input")
 
         labeled = cwd / "literal-prefix.csv"
         labeled.write_text("title,isrc,upc\n +Intro,USRC12600001,\n", encoding="utf-8")
         result = run(cli, labeled, "csv", cwd)
-        assert result.returncode == 1, result
-        assert list(csv.DictReader(io.StringIO(result.stdout)))[0]["message"] == "'+Intro: missing UPC", result
+        require(result.returncode == 1, "literal CSV prefix exit code")
+        rows = list(csv.DictReader(io.StringIO(result.stdout)))
+        require(len(rows) == 1 and rows[0].get("message") == "'+Intro: missing UPC", "literal CSV prefix")
     print("Installed CLI: clean, findings, unreadable input, and literal CSV prefix passed")
 
 

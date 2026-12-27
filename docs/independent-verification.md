@@ -60,3 +60,15 @@ The [release workflow](https://github.com/NeuroKai/music-catalog-toolkit/actions
 python -m pip install --no-deps --only-binary=:all: --require-hashes -r verification/release.txt
 python scripts/smoke_installed.py "$(command -v music-catalog-check)"
 ```
+
+Expect exit 0 and a line beginning with `Installed CLI:` and ending in
+`passed`. On systems with `/usr/bin/false`, try this separate negative
+control from a checkout of `main` to confirm the verifier still detects
+failure with Python optimization enabled:
+
+```sh
+python -O scripts/smoke_installed.py /usr/bin/false
+```
+
+Expect exit 1 and `Installed CLI check failed: clean catalog`. This command
+deliberately substitutes a failing executable for the installed checker.
