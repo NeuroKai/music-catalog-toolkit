@@ -12,6 +12,8 @@
 
 ## Try a catalog in 60 seconds
 
+[Watch the 16-second before and after](https://neurokai.github.io/music-catalog-toolkit/community-review.html) · A reviewer asked to highlight both tracks in a repeated ISRC warning. Click the gold review in the sample CSV to try it.
+
 1. [Open the validator](https://neurokai.github.io/music-catalog-toolkit/). The built-in CSV has **3 errors and 1 review**. No account or installation required.
 2. [Can two tracks share a UPC?](https://neurokai.github.io/music-catalog-toolkit/?example=clean) Yes, when they belong to the same release. Expect zero findings. Change the second `demo-01` to `demo-02` and validate again to see one barcode conflict.
 3. Releasing a single again on an album? [Try the same ISRC on both releases](https://neurokai.github.io/music-catalog-toolkit/?example=single). Expect one review and zero errors. Confirm it is the same recording before changing any codes.
