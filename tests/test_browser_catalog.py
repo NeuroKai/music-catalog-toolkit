@@ -21,8 +21,12 @@ const csv = { value: fs.readFileSync(process.argv[1], 'utf8') };
 const document = {
   getElementById(id) { return {out: output, csv, summary: {}, save: {}, notation: {}}[id]; },
   createElement(tag) {
-    assert.equal(tag, 'li');
-    return { set innerHTML(_) { throw new Error('Findings must be text'); } };
+    assert.ok(['li', 'button'].includes(tag));
+    return {
+      setAttribute() {},
+      appendChild(child) { this.textContent = child.textContent; },
+      set innerHTML(_) { throw new Error('Findings must be text'); }
+    };
   }
 };
 const context = { document, output, csv };

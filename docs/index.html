@@ -34,8 +34,12 @@ p{margin:8px 0;color:#c4c1bb;max-width:74ch}
 section{min-width:0;border-top:2px solid var(--paper);padding-top:14px}
 h2{font-size:18px;margin:0;letter-spacing:-.03em}
 small,.meta{font:12px/1.5 var(--mono);color:var(--metal)}
-textarea{display:block;resize:vertical;width:100%;background:#151515;color:var(--paper);border:1px solid #51504c;
-  border-radius:4px;padding:14px;font:14px/1.65 var(--mono);height:235px;margin:12px 0;tab-size:3}
+.editor{position:relative;margin:12px 0;background:#151515;border-radius:4px}
+#marks{position:absolute;inset:1px;overflow:hidden;pointer-events:none}
+#marks span{position:absolute;left:0;right:0;background:var(--tint);border-left:4px solid currentColor}
+#marks .current{box-shadow:inset 0 0 0 1px currentColor}
+textarea{position:relative;display:block;resize:vertical;width:100%;background:transparent;color:var(--paper);border:1px solid #51504c;
+  border-radius:4px;padding:14px;font:14px/24px var(--mono);height:235px;margin:0;tab-size:3}
 .actions{justify-content:flex-start;gap:8px;margin-top:14px}
 button{min-height:42px;padding:9px 13px;border:1px solid #656460;border-radius:4px;background:transparent;
   color:var(--paper);font:600 14px system-ui;cursor:pointer}
@@ -46,7 +50,16 @@ button:disabled{opacity:.5;cursor:default}
 #summary{display:block;font-weight:650;font-size:21px;letter-spacing:-.035em;margin-top:14px}
 ul{padding:0;list-style:none;margin:10px 0;max-height:395px;overflow:auto}
 li{border-top:1px solid var(--line);padding:12px 0;font-size:15px;overflow-wrap:anywhere;white-space:pre-wrap}
-.error{color:#ffa08e}.review{color:#f1d699}
+.error{color:#ffa08e;--tint:#602921}.review{color:#f1d699;--tint:#54431c}
+li:has(.jump){padding:4px 0}
+.jump{display:block;width:100%;text-align:left;white-space:inherit;overflow-wrap:anywhere;
+  font:inherit;color:inherit;border-color:transparent;padding:8px}
+.jump::before{content:"↖︎";font-family:var(--mono);margin-right:7px}
+.jump[aria-expanded="true"],.jump:hover:enabled{background:var(--tint);border-color:currentColor}
+.jump:focus-visible{outline-offset:-3px}
+#locator:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0}
+#where{font:14px var(--mono);margin-right:auto}
+#locator button{padding:6px 10px;min-width:42px;font-size:18px}
 footer{border-top:1px solid var(--line);border-bottom:0;margin-top:28px;line-height:1.7}
 @media(max-width:760px){.grid{grid-template-columns:1fr}textarea{height:190px;font-size:16px}h1{margin-top:26px}}
 </style>
@@ -71,12 +84,19 @@ footer{border-top:1px solid var(--line);border-bottom:0;margin-top:28px;line-hei
     <button id="demo" data-copy="5">Error example</button><button id="clean" data-copy="6">Clean example</button>
     <button id="single" data-copy="24">Single + album</button>
   </div>
-  <textarea id="csv" aria-describedby="hint" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" wrap="off">title,release,isrc,upc
+  <div class="editor">
+    <div id="marks" aria-hidden="true"></div>
+    <textarea id="csv" aria-describedby="hint" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" wrap="off">title,release,isrc,upc
 Midnight Signal,Neon Rivers,USRC12600001,036000291452
 River Static,Neon Rivers,USRC12600002,036000291452
 Midnight Signal (Acoustic),Neon Rivers Deluxe,USRC12600001,5901234123457
 Broken Barcode,Glass Cities,USRC12600003,036000291453
 No Identifier,Glass Cities,,</textarea>
+  </div>
+  <div id="locator" hidden>
+    <span id="where" role="status"></span>
+    <button id="prev">↑</button><button id="next">↓</button><button id="dismiss">×</button>
+  </div>
   <template id="sample">Track Title;Album;Product ID;ISRC;Barcode
 "First Light; Studio";Paper Sun;demo-01;ZZ-AAA-26-00001;036000291452
 "First Light ""Live""";Paper Sun;demo-01;ZZ-AAA-26-00002;036000291452</template>
@@ -173,7 +193,7 @@ function* parseCSV(raw, delimiter, firstLine = 1) {
     if (ch === delimiter) { endField(); continue; }
     if (ch === "\n" || ch === "\r") {
       if (ch === "\r" && raw[i + 1] === "\n") i++;
-      if (row.length || field || closed) { endField(); yield {row, line: start}; }
+      if (row.length || field || closed) { endField(); yield {row, line: start, end: line}; }
       line++;
       start = line;
       row = [];
@@ -184,7 +204,7 @@ function* parseCSV(raw, delimiter, firstLine = 1) {
     else field += ch;
   }
   if (quoted) throw new Error(wording("Unclosed quoted CSV field.", "Campo CSV com aspas abertas.", "Campo CSV con comillas sin cerrar."));
-  if (row.length || field || closed) { endField(); yield {row, line: start}; }
+  if (row.length || field || closed) { endField(); yield {row, line: start, end: line}; }
 }
 
 function columns(header) {
@@ -222,14 +242,14 @@ function compareText(left, right) {
 // visible rows from their original values, without parsing user-supplied text.
 function checkCatalog(raw, display = null, hints = {}) {
   const results = [];
-  function addFinding(severity, message, preview) {
-    if (display && display.length < 100) display.push(preview);
+  function addFinding(severity, message, preview, lines = null) {
+    if (display && display.length < 100) display.push({preview, lines});
     results.push({severity, message});
   }
   function emit(severity, message, pt, es, lines = null) {
     const prefix = lines ? wording("Lines ", "Linhas ", "Líneas ")
       + lines.slice(0, 10).join(", ") + (lines.length > 10 ? ", …" : "") + " · " : "";
-    addFinding(severity, message, prefix + wording(message, pt, es));
+    addFinding(severity, message, prefix + wording(message, pt, es), lines);
   }
   if (raw.length > 2000000) {
     throw new Error(wording("Preview limit: 2 million characters. Use the Python CLI for large files.", "Limite de 2 milhões de caracteres. Use a linha de comando para arquivos maiores.", "Límite de 2 millones de caracteres. Usa la línea de comandos para archivos más grandes."));
@@ -272,19 +292,21 @@ function checkCatalog(raw, display = null, hints = {}) {
   const records = parseCSV(raw, delimiter, directive ? 2 : 1);
   records.next();
   let number = 1;
-  for (const {row: record, line} of records) {
+  const ends = hints.ends = new Map();
+  for (const {row: record, line, end} of records) {
+    if (display && end > line) ends.set(line, end);
     number++;
     // The preview locates the record in the editor. JSON keeps CLI numbering.
     const location = wording("Line ", "Linha ", "Línea ") + line + " · ";
     if (record.length !== header.length) {
       addFinding("error", "Malformed CSV record " + number,
-        location + wording("Malformed CSV record", "Registro CSV inválido", "Registro CSV inválido"));
+        location + wording("Malformed CSV record", "Registro CSV inválido", "Registro CSV inválido"), [line]);
       continue;
     }
     const rawTitle = value(record, "title"), title = rawTitle || ("row " + number);
     function fieldError(en, pt, es) {
       addFinding("error", title + ": " + en,
-        location + (rawTitle ? rawTitle + ": " : "") + wording(en, pt, es));
+        location + (rawTitle ? rawTitle + ": " : "") + wording(en, pt, es), [line]);
     }
     const upc = value(record, "upc"), isrc = value(record, "isrc");
     if (!upc) fieldError("missing UPC", "UPC ausente", "falta UPC");
@@ -355,7 +377,77 @@ let revision = 0;
 // Keep file and edit notices translatable without cancelling a pending read.
 let notice = null;
 
+// Paint only the visible matches behind the unwrapped, editable CSV.
+let selection = null;
+function clearMarks() {
+  if (!selection) return;
+  selection.button.setAttribute("aria-expanded", "false");
+  selection = null;
+  byId("marks").replaceChildren();
+  byId("locator").hidden = true;
+}
+
+function drawMarks() {
+  if (!selection) return;
+  const {lines, ends, index, severity} = selection;
+  const marks = byId("marks");
+  const style = getComputedStyle(input);
+  const height = parseFloat(style.lineHeight);
+  const offset = parseFloat(style.paddingTop) - input.scrollTop;
+  // Find the first visible record, including a quoted field spanning lines.
+  let lo = 0, hi = lines.length;
+  while (lo < hi) {
+    const mid = (lo + hi) >>> 1;
+    if ((ends.get(lines[mid]) || lines[mid]) * height + offset <= 0) lo = mid + 1;
+    else hi = mid;
+  }
+  const bottom = input.clientHeight;
+  marks.replaceChildren();
+  for (let i = lo; i < lines.length; i++) {
+    const line = lines[i], top = (line - 1) * height + offset;
+    if (top >= bottom) break;
+    const mark = document.createElement("span");
+    mark.className = severity + (i === index ? " current" : "");
+    mark.style.top = top + "px";
+    mark.style.height = ((ends.get(line) || line) - line + 1) * height + "px";
+    marks.appendChild(mark);
+  }
+}
+
+function visit(index) {
+  const {lines} = selection;
+  selection.index = index;
+  const line = lines[index];
+  byId("where").textContent = wording("Line ", "Linha ", "Línea ") + line
+    + " · " + (index + 1) + "/" + lines.length;
+  byId("prev").disabled = index === 0;
+  byId("next").disabled = index === lines.length - 1;
+  input.scrollTop = Math.max(0, (line - 2) * parseFloat(getComputedStyle(input).lineHeight));
+  drawMarks();
+}
+
+function locate(button, lines, ends, severity) {
+  const close = selection?.button === button;
+  clearMarks();
+  if (close) return;
+  selection = {button, lines, ends, severity};
+  button.setAttribute("aria-expanded", "true");
+  byId("locator").hidden = false;
+  for (const [id, text] of [
+    ["prev", wording("Previous match", "Anterior", "Anterior")],
+    ["next", wording("Next match", "Próxima", "Siguiente")],
+    ["dismiss", wording("Clear highlights", "Remover destaques", "Quitar resaltado")],
+  ]) {
+    byId(id).title = text;
+    byId(id).setAttribute("aria-label", text);
+  }
+  input.scrollLeft = 0;
+  visit(0);
+  input.parentElement.scrollIntoView({block: "center"});
+}
+
 function invalidate(message = null) {
+  clearMarks();
   revision++;
   report = null;
   output.replaceChildren();
@@ -389,7 +481,18 @@ function run() {
     const label = item.severity === "error" ? wording("error", "erro", "error") : wording("review", "revisão", "revisión");
     const li = document.createElement("li");
     li.className = item.severity;
-    li.textContent = "[" + label + "] " + visible[i];
+    const {preview, lines} = visible[i];
+    const text = "[" + label + "] " + preview;
+    if (lines) {
+      const button = document.createElement("button");
+      button.className = "jump";
+      button.textContent = text;
+      button.title = wording("Highlight in CSV", "Destacar no CSV", "Resaltar en CSV");
+      button.setAttribute("aria-controls", "csv locator");
+      button.setAttribute("aria-expanded", "false");
+      button.onclick = () => locate(button, lines, hints.ends, item.severity);
+      li.appendChild(button);
+    } else li.textContent = text;
     output.appendChild(li);
   }
   if (report.length > 100) summary.textContent += wording(" · Showing first 100. Download JSON for all findings.", " · Exibindo os 100 primeiros itens. Baixe o JSON para ver todos.", " · Se muestran los primeros 100. Descarga el JSON para verlos todos.");
@@ -452,6 +555,14 @@ function loadExample(value) {
   input.value = value;
   run();
 }
+input.onscroll = drawMarks;
+new ResizeObserver(drawMarks).observe(input);
+byId("prev").onclick = () => visit(selection.index - 1);
+byId("next").onclick = () => visit(selection.index + 1);
+byId("dismiss").onclick = () => {
+  selection.button.focus();
+  clearMarks();
+};
 input.oninput = () => invalidate(["Edited. Validate to refresh the report.", "Dados editados. Valide para atualizar o relatório.", "Datos editados. Valida para actualizar el informe."]);
 byId("validate").onclick = run;
 byId("demo").onclick = () => loadExample(input.defaultValue);
