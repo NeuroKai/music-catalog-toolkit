@@ -226,8 +226,10 @@ function checkCatalog(raw, display = null, hints = {}) {
     if (display && display.length < 100) display.push(preview);
     results.push({severity, message});
   }
-  function emit(severity, message, pt, es) {
-    addFinding(severity, message, wording(message, pt, es));
+  function emit(severity, message, pt, es, lines = null) {
+    const prefix = lines ? wording("Lines ", "Linhas ", "Líneas ")
+      + lines.slice(0, 10).join(", ") + (lines.length > 10 ? ", …" : "") + " · " : "";
+    addFinding(severity, message, prefix + wording(message, pt, es));
   }
   if (raw.length > 2000000) {
     throw new Error(wording("Preview limit: 2 million characters. Use the Python CLI for large files.", "Limite de 2 milhões de caracteres. Use a linha de comando para arquivos maiores.", "Límite de 2 millones de caracteres. Usa la línea de comandos para archivos más grandes."));
@@ -293,10 +295,10 @@ function checkCatalog(raw, display = null, hints = {}) {
         fieldError("invalid UPC " + upc, "UPC inválido " + upc, "UPC inválido " + upc);
       }
       const key = valid ? upc.padStart(13, "0") : upc;
-      const group = upcs.get(key) || {identities: new Set(), forms: new Set(), count: 0, incomplete: false};
+      const group = upcs.get(key) || {identities: new Set(), forms: new Set(), lines: [], incomplete: false};
       const identity = value(record, names.release_id.length ? "release_id" : "release");
       group.forms.add(upc);
-      group.count++;
+      group.lines.push(line);
       if (identity) group.identities.add(identity);
       else group.incomplete = true;
       upcs.set(key, group);
@@ -306,9 +308,10 @@ function checkCatalog(raw, display = null, hints = {}) {
       const key = normalizedIsrc(isrc);
       if (!key) fieldError("invalid ISRC " + isrc, "ISRC inválido " + isrc, "ISRC inválido " + isrc);
       else {
-        const titles = isrcs.get(key) || [];
-        titles.push(rawTitle || "(untitled)");
-        isrcs.set(key, titles);
+        const group = isrcs.get(key) || {titles: [], lines: []};
+        group.titles.push(rawTitle || "(untitled)");
+        group.lines.push(line);
+        isrcs.set(key, group);
       }
     }
   }
@@ -321,24 +324,25 @@ function checkCatalog(raw, display = null, hints = {}) {
       const ids = [...group.identities].sort(compareText).join(", ");
       emit("error", "UPC " + upc + " shared by different releases: " + ids,
         "UPC " + upc + " em lançamentos diferentes: " + ids,
-        "UPC " + upc + " en lanzamientos distintos: " + ids);
+        "UPC " + upc + " en lanzamientos distintos: " + ids, group.lines);
     }
   }
   for (const key of upcKeys) {
     const group = upcs.get(key), upc = labels.get(key);
-    if (group.count > 1 && group.incomplete && validBarcode(key)) emit("review",
-      "UPC " + upc + " appears on " + group.count + " rows with incomplete release identity; add a complete release_id column to verify",
-      "UPC " + upc + " em " + group.count + " linhas. Preencha release_id em todas para conferir.",
-      "UPC " + upc + " en " + group.count + " filas. Completa release_id en todas para comprobarlo.");
+    const count = group.lines.length;
+    if (count > 1 && group.incomplete && validBarcode(key)) emit("review",
+      "UPC " + upc + " appears on " + count + " rows with incomplete release identity; add a complete release_id column to verify",
+      "UPC " + upc + " em " + count + " linhas. Preencha release_id em todas para conferir.",
+      "UPC " + upc + " en " + count + " filas. Completa release_id en todas para comprobarlo.", group.lines);
   }
   for (const isrc of [...isrcs.keys()].sort()) {
-    const titles = isrcs.get(isrc);
+    const {titles, lines} = isrcs.get(isrc);
     if (titles.length > 1) {
       const tracks = titles.join(", ");
       emit("review", "ISRC " + isrc + " appears " + titles.length
         + " times (" + tracks + "); legitimate for the same recording on several releases, an error when the recordings differ",
         "ISRC " + isrc + " em " + titles.length + " faixas (" + tracks + "). Confira se é a mesma gravação.",
-        "ISRC " + isrc + " en " + titles.length + " pistas (" + tracks + "). Comprueba si es la misma grabación.");
+        "ISRC " + isrc + " en " + titles.length + " pistas (" + tracks + "). Comprueba si es la misma grabación.", lines);
     }
   }
   return results;
