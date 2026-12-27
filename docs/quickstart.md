@@ -4,6 +4,8 @@
 
 ## English
 
+Start with an export that has one row per track and columns for the track title, ISRC and release barcode (UPC or EAN). A playlist CSV may contain ISRCs without a barcode column. If you see **Missing required columns: upc**, export your catalog with release barcodes or request that export from your distributor. [Try the two-track catalog](https://neurokai.github.io/music-catalog-toolkit/?example=clean#en) to see the format and get zero findings.
+
 1. Open the [validator](https://neurokai.github.io/music-catalog-toolkit/) with its synthetic catalog. You should see **three errors and one review**. One barcode has a wrong check digit. The last recording lacks both identifiers.
 2. Look at the repeated ISRC. The two titles suggest different recordings. Check the source before assigning a new code. The same recording on two releases can legitimately use one ISRC.
 3. [Can two tracks share a UPC?](https://neurokai.github.io/music-catalog-toolkit/?example=clean) Yes. Both tracks belong to the same release and have different ISRCs. Offline, select **Clean example**. Expect zero findings. Try changing the second product ID to `demo-02` and validate again. Expect one conflicting-barcode error.
@@ -19,6 +21,8 @@ Choose **Download offline validator** to save a standalone HTML file. Open it lo
 
 ## Português
 
+Comece com um arquivo com uma faixa por linha e colunas para título da faixa, ISRC e código de barras do lançamento (UPC ou EAN). Um CSV de playlist pode trazer ISRC sem coluna de código de barras. Se aparecer **Faltam colunas obrigatórias: upc**, exporte o catálogo com os códigos de barras dos lançamentos ou peça essa exportação à distribuidora. [Teste o catálogo de duas faixas](https://neurokai.github.io/music-catalog-toolkit/?example=clean#pt) para conferir o formato. O resultado fica zerado.
+
 1. Abra o [validador](https://neurokai.github.io/music-catalog-toolkit/#pt) com o catálogo fictício. São **três erros e um alerta para revisão**. Um código de barras tem o dígito verificador incorreto. A última faixa está sem os dois identificadores.
 2. Confira o ISRC repetido. Os títulos sugerem gravações diferentes. Verifique a origem dos dados antes de atribuir outro código. A mesma gravação em dois lançamentos pode usar o mesmo ISRC.
 3. [Duas faixas podem ter o mesmo UPC?](https://neurokai.github.io/music-catalog-toolkit/?example=clean#pt) Sim. As duas faixas pertencem ao mesmo lançamento e têm ISRCs diferentes. Se estiver offline, selecione **Exemplo válido**. O resultado deve ficar zerado. Altere o segundo identificador de produto para `demo-02` e clique em **Validar**. Agora o validador deve indicar um conflito de código de barras.
@@ -33,6 +37,8 @@ UPC em notação científica? Em **Exemplo válido**, troque o primeiro `0360002
 Clique em **Baixar validador offline** e abra o arquivo HTML sem conexão. A página salva inclui apenas os exemplos fictícios. O relatório JSON continua em inglês.
 
 ## Español
+
+Empieza con un archivo con una pista por fila y columnas para el título de la pista, el ISRC y el código de barras del lanzamiento (UPC o EAN). Una lista de reproducción puede exportarse con ISRC y sin una columna de códigos de barras. Si aparece **Faltan columnas obligatorias: upc**, exporta el catálogo con los códigos de barras de los lanzamientos o pídele ese archivo a tu distribuidora. [Prueba el catálogo de dos pistas](https://neurokai.github.io/music-catalog-toolkit/?example=clean#es) para ver el formato y obtener cero incidencias.
 
 1. Abre el [validador](https://neurokai.github.io/music-catalog-toolkit/#es) con el catálogo ficticio. Verás **tres errores y un aviso para revisión**. Un código de barras tiene un dígito de control incorrecto. A la última pista le faltan los dos identificadores.
 2. Revisa el ISRC repetido. Los títulos sugieren grabaciones diferentes. Comprueba el origen antes de asignar otro código. Una misma grabación en dos lanzamientos puede conservar su ISRC.
