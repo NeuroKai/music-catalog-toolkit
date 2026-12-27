@@ -18,6 +18,25 @@ class ReleaseReadinessTests(unittest.TestCase):
             p.write_text(text, encoding="utf-8")
             return check(p)
 
+    def test_optimized_install_check_rejects_wrong_cli(self):
+        # Simulate a tool that reports a clean catalog even for known errors.
+        probe = """
+import subprocess
+from unittest.mock import patch
+from scripts import smoke_installed
+
+with patch.object(smoke_installed, "run", return_value=subprocess.CompletedProcess(
+        ["synthetic"], 0, stdout="[]", stderr="")):
+    smoke_installed.main()
+"""
+        result = subprocess.run(
+            [sys.executable, "-O", "-c", probe, "synthetic"], cwd=ROOT,
+            capture_output=True, text=True,
+        )
+        self.assertNotEqual(result.returncode, 0, result.stdout)
+        self.assertIn("known findings", result.stderr)
+        self.assertNotIn("passed", result.stdout)
+
     def test_tab_export_byte_orders(self):
         data = ('title\tisrc\tupc\r\n"Canção 月\tMix"\tUSRC12600001\t036000291452\r\n'
                 'Outro\tUSRC12600001\t5901234123457\r\n')
