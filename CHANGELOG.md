@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- The CLI and bundled checker accept one catalog of up to 16 MiB from standard input with `--stdin`.
+
 - The Toolkit CLI, bundled checker, Action and browser recognize `Release Name`, `Release UPC`, `Track Name` and `Track ISRC`. Files with multiple headers for the same field now need a single unambiguous column.
 
 - The browser, CLI, bundled catalog checker and Action recognize a leading spreadsheet separator line such as `sep=;` before the CSV header.

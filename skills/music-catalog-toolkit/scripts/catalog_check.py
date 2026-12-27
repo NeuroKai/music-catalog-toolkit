@@ -65,7 +65,12 @@ def _catalog_text(raw):
 
 def check(path):
     """Return ordered findings for a UTF-8 or BOM-marked UTF-16 catalog."""
-    with open(path, "rb") as raw, _catalog_text(raw) as stream:
+    with open(path, "rb") as raw:
+        return _check_raw(raw)
+
+
+def _check_raw(raw):
+    with _catalog_text(raw) as stream:
         start, delimiters = _header_start(stream)
         candidates = list(_readers(stream, start, delimiters))
         if not candidates:
@@ -162,11 +167,22 @@ def _check_records(records, width, columns):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Validate a music catalog CSV")
-    parser.add_argument("catalog")
+    source = parser.add_mutually_exclusive_group(required=True)
+    source.add_argument("catalog", nargs="?", help="Path to a catalog CSV")
+    source.add_argument("--stdin", action="store_true",
+                        help="Read one catalog from standard input (up to 16 MiB)")
     parser.add_argument("--format", choices=("text", "json", "csv"), default="text")
     args = parser.parse_args(argv)
     try:
-        results = check(args.catalog)
+        if args.stdin:
+            # Header detection rewinds the input. Buffer one bounded copy in memory.
+            limit = 16 * 1024 * 1024
+            data = sys.stdin.buffer.read(limit + 1)
+            if len(data) > limit:
+                parser.error("Standard input exceeds 16 MiB. Pass a file path instead.")
+            results = _check_raw(io.BytesIO(data))
+        else:
+            results = check(args.catalog)
     except (OSError, UnicodeError, csv.Error) as exc:
         print(f"Unable to read catalog: {exc}", file=sys.stderr)
         return 2
