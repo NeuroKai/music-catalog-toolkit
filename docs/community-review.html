@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One click, two tracks | Music Catalog Toolkit</title>
+<meta name="description" content="A reviewer asked to see both tracks behind a repeated ISRC. Watch the 16-second before and after, then try the same sample CSV.">
+<style>
+*{box-sizing:border-box}
+body{background:#0b0b0b;color:#f6f4ee;font:1.12rem/1.55 system-ui,sans-serif;margin:0 auto;padding:0 5vw;max-width:1280px}
+header,footer{display:flex;align-items:center;justify-content:space-between;gap:1rem;font-size:.88rem;padding:1.4rem 0;flex-wrap:wrap}
+header{border-bottom:1px solid #393939}header b{font-size:1.06rem;letter-spacing:.04em}
+header b:before{content:"";display:inline-block;background:#fa290e;width:.8em;height:.8em;margin-right:.55em}
+main{display:grid;grid-template-columns:1.1fr 1fr;align-items:center;gap:6vw;padding:clamp(2rem,5vw,4rem) 0}
+small{color:#ffdc88;font-size:.82rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase}
+h1{font-size:clamp(3.3rem,6vw,5.8rem);letter-spacing:-.065em;line-height:.99;margin:.3em 0}
+p,footer{color:#c6c6c2}strong{color:#fff}
+a{color:inherit;text-underline-offset:.23em}
+a:hover,summary:hover{color:#ffdc88}
+a:focus-visible,summary:focus-visible,video:focus-visible{outline:3px solid #ffdc88;outline-offset:4px}
+.action{display:inline-block;padding:.83rem 1.24rem;margin:.35rem 0 .65rem;background:#f6f4ee;color:#111;font-weight:700;text-decoration:none;border-radius:5px}
+.action:hover{color:#111;background:#ffdc88}
+video{display:block;width:100%;background:#0b0b0b;aspect-ratio:4/5;border:1px solid #434343;border-radius:8px}
+summary{cursor:pointer;margin-top:.8rem;font-size:.95rem}
+footer{border-top:1px solid #393939}
+@media(max-width:760px){main{display:block}section{margin-bottom:1.2rem}header{font-size:.8rem}body{font-size:1rem}h1{font-size:clamp(2.65rem,12vw,4.5rem)}}
+</style>
+<header><b>NEUROKAI</b><a href="./#en">Music Catalog Toolkit</a></header>
+<main>
+<section>
+<small>Built with community feedback</small>
+<h1>One click,<br>two tracks.</h1>
+<p>In our sample CSV, <strong>Midnight Signal</strong> and its acoustic version share a recording code (ISRC). The validator flagged it for review. A reviewer on X asked if clicking that warning could highlight both tracks.</p>
+<p>Before, you had to find lines 2 and 4 yourself. Now, <strong>click the gold review</strong> to highlight both rows. Use the arrows to jump between them.</p>
+<a class="action" href="./#en">Try the sample CSV ↗</a>
+<p>The same recording can appear on multiple releases. Check whether these are different recordings before changing a code. The highlight leaves your CSV untouched.</p>
+</section>
+<div>
+<video controls playsinline preload="metadata" poster="csv-review.jpg" aria-label="Before and after, highlighting both CSV rows" src="csv-before-after.mp4"><a href="csv-before-after.mp4">Watch the video</a></video>
+<details><summary>Video description · 16 seconds, silent</summary>
+<p>Before, the review listed lines 2 and 4, with no markings in the CSV. In the updated validator, a click highlights the original and acoustic tracks in gold. River Static, between them, stays unmarked. The down arrow moves from line 2 to line 4 while both remain highlighted.</p></details>
+</div>
+</main>
+<footer><a href="https://github.com/NeuroKai/music-catalog-toolkit/pull/48">See the change and tests ↗</a><a href="csv-before-after.mp4" download>Download video (MP4)</a></footer>
+</html>
