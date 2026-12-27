@@ -288,9 +288,26 @@ assert.throws(() => decodeCatalog(Buffer.from(utf32le).swap32()), TypeError);
         self.assertEqual(len(errors), 2)
         self.assertTrue(all(item["message"].startswith("Unicode: invalid") for item in errors))
 
+    def test_preview_source_lines_do_not_change_export(self):
+        for newline in ("\n", "\r\n", "\r"):
+            with self.subTest(newline=newline):
+                data = newline.join([
+                    "sep=;", "title;isrc;upc", "First Light;ZZAAA2600001;", "",
+                    '"Two', 'lines";ZZAAA2600002;036000291452',
+                    "First Light;ZZAAA2600003;", "Incomplete;row",
+                ])
+                report, visible = self.check_both(data, 1)
+                self.assertEqual(report[0]["message"], "First Light: missing UPC")
+                self.assertEqual(report[0], report[1])
+                self.assertEqual(visible, [
+                    "[error] Line 3 · First Light: missing UPC",
+                    "[error] Line 7 · First Light: missing UPC",
+                    "[error] Line 8 · Malformed CSV record",
+                ])
+
     def test_browser_reports_untrusted_text_literally(self):
         errors, visible = self.check_both(
             'title,isrc,upc\n"<Track & notes>",USRC12600001,\n', 1
         )
-        self.assertEqual(visible, ["[error] " + errors[0]["message"]])
+        self.assertEqual(visible, ["[error] Line 2 · " + errors[0]["message"]])
         self.assertIn("<Track & notes>", visible[0])

@@ -19,6 +19,12 @@ recognized headers (required fields first); separator ties use comma,
 semicolon, then tab. Physical blank lines are ignored. Record numbers count
 logical records, including the header, not embedded line breaks.
 
+For a missing or invalid identifier or a record with the wrong number of
+fields, the browser shows the starting line in the text editor. Count from
+1, including any separator directive, blank lines and newlines inside quoted
+fields. Findings about multiple records have no single line. Downloaded JSON
+keeps the CLI messages and logical record numbers.
+
 | Column | Required | Accepted headers |
 | --- | --- | --- |
 | Track title | No | `title`, `track`, `track title`, `song`, `track name` |
