@@ -278,6 +278,19 @@ assert.throws(() => decodeCatalog(Buffer.from(utf32le).swap32()), TypeError);
         errors, _ = self.check_both(head + a + b.replace(",,", ",second,"), 1)
         self.assertEqual([item["severity"] for item in errors], ["error", "review"])
 
+    def test_group_lines_use_record_starts_and_keep_json_unchanged(self):
+        head = "sep=;\r\ntitle;release_id;isrc;upc\r\n"
+        row = '"Two\r\nlines";first;USRC12600001;036000291452\r\n'
+        for release, status in [("second", 1), ("", 0)]:
+            other = row.replace("first", release).replace("036000", "0036000")
+            report, visible = self.check_both(head + row + other, status)
+            self.assertEqual(len(report), 2)
+            for item, text in zip(report, visible):
+                self.assertEqual(text, f"[{item['severity']}] Lines 3, 5 · {item['message']}")
+        report, visible = self.check_both(head + row * 11, 0)
+        self.assertEqual(len(report), 1)
+        self.assertIn("Lines 3, 5, 7, 9, 11, 13, 15, 17, 19, 21, … · ISRC ", visible[0])
+
     def test_malformed_quoting_and_non_ascii_identifier(self):
         header = "title,isrc,upc\n"
         for tail in ('"Unclosed,USRC12600001,036000291452',
