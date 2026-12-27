@@ -43,9 +43,9 @@ textarea{position:relative;display:block;resize:vertical;width:100%;background:t
 .actions{justify-content:flex-start;gap:8px;margin-top:14px}
 button{min-height:42px;padding:9px 13px;border:1px solid #656460;border-radius:4px;background:transparent;
   color:var(--paper);font:600 14px system-ui;cursor:pointer}
-button:hover:enabled{background:#292826}
+button:hover:enabled:not([aria-disabled="true"]){background:#292826}
 button.primary,button.primary:hover{background:var(--paper);color:var(--ink)}
-button:disabled{opacity:.5;cursor:default}
+button:disabled,button[aria-disabled="true"]{opacity:.5;cursor:default}
 :focus-visible{outline:3px solid #ffc19f;outline-offset:3px}
 #summary{display:block;font-weight:650;font-size:21px;letter-spacing:-.035em;margin-top:14px}
 ul{padding:0;list-style:none;margin:10px 0;max-height:395px;overflow:auto}
@@ -420,10 +420,17 @@ function visit(index) {
   const line = lines[index];
   byId("where").textContent = wording("Line ", "Linha ", "Línea ") + line
     + " · " + (index + 1) + "/" + lines.length;
-  byId("prev").disabled = index === 0;
-  byId("next").disabled = index === lines.length - 1;
+  // Keep focus on the navigation button when it reaches a boundary.
+  byId("prev").setAttribute("aria-disabled", String(index === 0));
+  byId("next").setAttribute("aria-disabled", String(index === lines.length - 1));
   input.scrollTop = Math.max(0, (line - 2) * parseFloat(getComputedStyle(input).lineHeight));
   drawMarks();
+}
+
+function moveMatch(delta) {
+  if (!selection) return;
+  const index = selection.index + delta;
+  if (index >= 0 && index < selection.lines.length) visit(index);
 }
 
 function locate(button, lines, ends, severity) {
@@ -557,8 +564,8 @@ function loadExample(value) {
 }
 input.onscroll = drawMarks;
 new ResizeObserver(drawMarks).observe(input);
-byId("prev").onclick = () => visit(selection.index - 1);
-byId("next").onclick = () => visit(selection.index + 1);
+byId("prev").onclick = () => moveMatch(-1);
+byId("next").onclick = () => moveMatch(1);
 byId("dismiss").onclick = () => {
   selection.button.focus();
   clearMarks();
