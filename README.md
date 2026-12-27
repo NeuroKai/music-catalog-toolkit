@@ -121,17 +121,19 @@ Expect `[]` and exit 0. Change the last digit of the barcode to `3` to get one e
 
 ## Check a catalog in CI
 
-Use the [composite action](action.yml) after checkout on a Linux runner with Python 3.9+ and Bash. This example pins the reviewed v0.2.1 revision. Set `catalog` to a workspace-relative path. No package installation is required.
+Use the [composite action](action.yml) after checkout on a Linux runner with Python 3.9+ and Bash. This example pins the reviewed v0.2.1 revision. To try it from another repository, save the [valid sample CSV](https://raw.githubusercontent.com/NeuroKai/music-catalog-toolkit/v0.2.1/examples/catalog-demo-semicolon.csv) at the path shown below. For your own file, set `catalog` to its path relative to the checked-out workspace. No package installation is required.
 
 ```yaml
 - name: Check catalog
   id: catalog
   uses: NeuroKai/music-catalog-toolkit@b500a0769096d6cd31ec9cc67f757ac19e32f9f3
   with:
-    catalog: examples/catalog.csv
+    catalog: examples/catalog-demo-semicolon.csv
 ```
 
 The step returns `errors` and `reviews` counts. Errors fail the check. Review-only reports pass. Invalid paths, unreadable CSV and files over 16 MiB fail without counts. The checker logs aggregate counts only. Runner logs can include the configured path. Use only approved data on your runner, keep confidential exports out of public repositories and inspect detailed findings locally. See the [executable example](.github/workflows/tests.yml) for both outcomes.
+
+The valid sample passes with `errors=0` and `reviews=0`. Try the [sample with known findings](https://raw.githubusercontent.com/NeuroKai/music-catalog-toolkit/v0.2.1/examples/catalog-demo.csv) with its own path to see a failed check with `errors=3` and `reviews=1`. If a later step reads these counts even when validation fails, set `if: ${{ !cancelled() }}` on that reporting step and handle empty outputs. Keep the catalog step's failure so the job still reports errors.
 
 ### Read counts in the job summary
 
