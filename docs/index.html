@@ -150,7 +150,8 @@ const trimPattern = new RegExp("^" + SPACE + "+|" + SPACE + "+$", "g");
 const isrcSpace = new RegExp(SPACE + "|-", "g");
 const trim = value => value.replace(trimPattern, "");
 
-function* parseCSV(raw, delimiter) {
+function* parseCSV(raw, delimiter, firstLine = 1) {
+  let line = firstLine, start = line;
   let row = [], field = "", quoted = false, closed = false;
   const endField = () => {
     if (field.length > 131072 && Array.from(field).length > 131072) {
@@ -163,6 +164,7 @@ function* parseCSV(raw, delimiter) {
   for (let i = 0; i < raw.length; i++) {
     const ch = raw[i];
     if (quoted) {
+      if (ch === "\n" || (ch === "\r" && raw[i + 1] !== "\n")) line++;
       if (ch === '"' && raw[i + 1] === '"') { field += '"'; i++; }
       else if (ch === '"') { quoted = false; closed = true; }
       else { field += ch; }
@@ -171,7 +173,9 @@ function* parseCSV(raw, delimiter) {
     if (ch === delimiter) { endField(); continue; }
     if (ch === "\n" || ch === "\r") {
       if (ch === "\r" && raw[i + 1] === "\n") i++;
-      if (row.length || field || closed) { endField(); yield row; }
+      if (row.length || field || closed) { endField(); yield {row, line: start}; }
+      line++;
+      start = line;
       row = [];
       continue;
     }
@@ -180,7 +184,7 @@ function* parseCSV(raw, delimiter) {
     else field += ch;
   }
   if (quoted) throw new Error(wording("Unclosed quoted CSV field.", "Campo CSV com aspas abertas.", "Campo CSV con comillas sin cerrar."));
-  if (row.length || field || closed) { endField(); yield row; }
+  if (row.length || field || closed) { endField(); yield {row, line: start}; }
 }
 
 function columns(header) {
@@ -218,9 +222,12 @@ function compareText(left, right) {
 // visible rows from their original values, without parsing user-supplied text.
 function checkCatalog(raw, display = null, hints = {}) {
   const results = [];
-  function emit(severity, message, pt, es) {
-    if (display && display.length < 100) display.push(wording(message, pt, es));
+  function addFinding(severity, message, preview) {
+    if (display && display.length < 100) display.push(preview);
     results.push({severity, message});
+  }
+  function emit(severity, message, pt, es) {
+    addFinding(severity, message, wording(message, pt, es));
   }
   if (raw.length > 2000000) {
     throw new Error(wording("Preview limit: 2 million characters. Use the Python CLI for large files.", "Limite de 2 milhões de caracteres. Use a linha de comando para arquivos maiores.", "Límite de 2 millones de caracteres. Usa la línea de comandos para archivos más grandes."));
@@ -232,7 +239,7 @@ function checkCatalog(raw, display = null, hints = {}) {
   const candidates = [];
   for (const delimiter of delimiters) {
     let header;
-    try { header = parseCSV(raw, delimiter).next().value || []; }
+    try { header = parseCSV(raw, delimiter).next().value?.row || []; }
     catch (error) { continue; }
     const names = columns(header);
     candidates.push({
@@ -260,24 +267,30 @@ function checkCatalog(raw, display = null, hints = {}) {
 
   const upcs = new Map(), isrcs = new Map();
   const value = (record, key) => trim(record[names[key][0]] || "");
-  const records = parseCSV(raw, delimiter);
+  const records = parseCSV(raw, delimiter, directive ? 2 : 1);
   records.next();
   let number = 1;
-  for (const record of records) {
+  for (const {row: record, line} of records) {
     number++;
+    // The preview locates the record in the editor. JSON keeps CLI numbering.
+    const location = wording("Line ", "Linha ", "Línea ") + line + " · ";
     if (record.length !== header.length) {
-      emit("error", "Malformed CSV record " + number, "Registro CSV inválido " + number, "Registro CSV inválido " + number);
+      addFinding("error", "Malformed CSV record " + number,
+        location + wording("Malformed CSV record", "Registro CSV inválido", "Registro CSV inválido"));
       continue;
     }
     const rawTitle = value(record, "title"), title = rawTitle || ("row " + number);
-    const pt = rawTitle || ("linha " + number), es = rawTitle || ("fila " + number);
+    function fieldError(en, pt, es) {
+      addFinding("error", title + ": " + en,
+        location + (rawTitle ? rawTitle + ": " : "") + wording(en, pt, es));
+    }
     const upc = value(record, "upc"), isrc = value(record, "isrc");
-    if (!upc) emit("error", title + ": missing UPC", pt + ": UPC ausente", es + ": falta UPC");
+    if (!upc) fieldError("missing UPC", "UPC ausente", "falta UPC");
     else {
       const valid = validBarcode(upc);
       if (!valid) {
         if (/^[+-]?\d+(?:[.,]\d+)?e[+-]?\d+$/i.test(upc)) hints.scientific = true;
-        emit("error", title + ": invalid UPC " + upc, pt + ": UPC inválido " + upc, es + ": UPC inválido " + upc);
+        fieldError("invalid UPC " + upc, "UPC inválido " + upc, "UPC inválido " + upc);
       }
       const key = valid ? upc.padStart(13, "0") : upc;
       const group = upcs.get(key) || {identities: new Set(), forms: new Set(), count: 0, incomplete: false};
@@ -288,10 +301,10 @@ function checkCatalog(raw, display = null, hints = {}) {
       else group.incomplete = true;
       upcs.set(key, group);
     }
-    if (!isrc) emit("error", title + ": missing ISRC", pt + ": ISRC ausente", es + ": falta ISRC");
+    if (!isrc) fieldError("missing ISRC", "ISRC ausente", "falta ISRC");
     else {
       const key = normalizedIsrc(isrc);
-      if (!key) emit("error", title + ": invalid ISRC " + isrc, pt + ": ISRC inválido " + isrc, es + ": ISRC inválido " + isrc);
+      if (!key) fieldError("invalid ISRC " + isrc, "ISRC inválido " + isrc, "ISRC inválido " + isrc);
       else {
         const titles = isrcs.get(key) || [];
         titles.push(rawTitle || "(untitled)");

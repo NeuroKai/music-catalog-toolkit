@@ -35,6 +35,9 @@ async function verify() {
       expect(get('clean').textContent === name, 'Translated sample button');
       expect(get('csv').value === original, 'Catalog changed on language selection');
       expect(summary() === totals && get('out').textContent.includes(error), 'Localized report');
+      const line = {en: 'Line', pt: 'Linha', es: 'Línea'}[lang];
+      expect(get('out').firstChild.textContent.includes(line + ' 5 · '), 'Localized source line ' + lang);
+      expect(!get('out').lastChild.textContent.includes(line + ' '), 'No single line for a group');
       expect(doc.documentElement.scrollWidth <= frame.clientWidth, 'Localized overflow');
     }
     expect(get('offline').getAttribute('href') === './index.html', 'Offline source must be static');
