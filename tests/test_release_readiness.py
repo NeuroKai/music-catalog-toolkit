@@ -46,10 +46,10 @@ with patch.object(smoke_installed, "run", return_value=subprocess.CompletedProce
             path = Path(tmp) / "export.tsv"
             for encoding in ("utf-8", "utf-16-le", "utf-16-be"):
                 with self.subTest(encoding=encoding):
-                    path.write_bytes(("\ufeff" + data).encode(encoding))
-                    self.assertEqual(check(path), expected)
-                    path.write_bytes(('\ufeff"sep=\t"\r\n' + data).encode(encoding))
-                    self.assertEqual(check(path), expected)
+                    for markers in ("\ufeff", "\ufeff\ufeff"):
+                        for directive in ("", '"sep=\t"\r\n'):
+                            path.write_bytes((markers + directive + data).encode(encoding))
+                            self.assertEqual(check(path), expected)
 
     def test_invalid_catalog_encoding(self):
         with tempfile.TemporaryDirectory() as tmp:

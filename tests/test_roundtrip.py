@@ -39,7 +39,7 @@ const ok = Array(6).fill("same");
 for (const delimiter of [",", ";", "\t"]) {
   const quoted = sample.trim().split("\r\n").map(row =>
     row.split(",").map(cell => '"' + cell + '"').join(delimiter)).join("\n");
-  assert.deepEqual(compare("\ufeff" + quoted), ok);
+  assert.deepEqual(compare("\ufeff\ufeff" + quoted), ok);
 }
 assert.deepEqual(compare(sample), ok);
 assert.deepEqual(readCopy(Buffer.from(sample)), {values: ok, utf16: false});

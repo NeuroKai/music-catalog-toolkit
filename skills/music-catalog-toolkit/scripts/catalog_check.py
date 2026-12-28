@@ -29,12 +29,17 @@ def _columns(header):
 
 
 def _header_start(stream):
+    # The decoder consumes the encoding marker. Some exports repeat it.
+    start = stream.tell()
+    while stream.read(1) == "\ufeff":
+        start = stream.tell()
+    stream.seek(start)
     # Bound the probe to the longest quoted separator directive plus CRLF.
     first = stream.readline(9).rstrip("\r\n").lower()
     for delimiter in DELIMITERS:
         if first in (f"sep={delimiter}", f'"sep={delimiter}"'):
             return stream.tell(), (delimiter,)
-    return 0, DELIMITERS
+    return start, DELIMITERS
 
 
 def _readers(stream, start, delimiters):

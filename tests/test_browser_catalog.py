@@ -122,6 +122,14 @@ assert.throws(() => decodeCatalog(Buffer.from(utf32le).swap32()), TypeError);
                 findings, _ = self.check_both(data + newline + "short", 1)
                 self.assertEqual(findings, [{"severity": "error", "message": "Malformed CSV record 3"}])
 
+    def test_repeated_leading_boms(self):
+        clean = "isrc;upc\nZZAAA2600001;036000291452\n"
+        for directive in ("", "sep=;\n"):
+            with self.subTest(directive=directive):
+                self.assertEqual(self.check_both("\ufeff\ufeff" + directive + clean, 0)[0], [])
+        findings, _ = self.check_both("isrc;\ufeffupc\nZZAAA2600001;036000291452\n", 1)
+        self.assertEqual(findings, [{"severity": "error", "message": "Missing required columns: upc"}])
+
     def test_separator_must_be_standalone_and_match_header(self):
         for line in ("sep=;", "sep=|", "sep=,extra", "sep=,\nsep=,"):
             with self.subTest(line=line):
