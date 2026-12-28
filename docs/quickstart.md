@@ -17,6 +17,8 @@ UPC in scientific notation? In **Clean example**, replace the first `03600029145
 
 [Install without activation](independent-verification.md#install-without-activation) with Python 3.9+. Save the two-track sample and run the three commands for your system. Expect `[]` and exit code 0.
 
+If pip reports [`externally-managed-environment`](independent-verification.md#if-pip-reports-an-externally-managed-environment), use the Python executable inside `.venv` for the install step.
+
 Choose **Download offline validator** to save a standalone HTML file. Open it locally without an internet connection. Only the built-in examples are saved with the page. JSON reports stay in English across languages.
 
 ## Português
@@ -34,6 +36,8 @@ UPC em notação científica? Em **Exemplo válido**, troque o primeiro `0360002
 
 [Instale sem ativar o ambiente virtual](independent-verification.md#install-without-activation) com Python 3.9 ou superior. Salve o exemplo de duas faixas e execute os três comandos do seu sistema. Espere `[]` e código de saída 0.
 
+Se o pip mostrar [`externally-managed-environment`](independent-verification.md#if-pip-reports-an-externally-managed-environment), use o executável do Python dentro de `.venv` para instalar.
+
 Clique em **Baixar validador offline** e abra o arquivo HTML sem conexão. A página salva inclui apenas os exemplos fictícios. O relatório JSON continua em inglês.
 
 ## Español
@@ -50,6 +54,8 @@ Empieza con un archivo con una pista por fila y columnas para el título de la p
 ¿UPC en notación científica? En **Ejemplo válido**, cambia el primer `036000291452` por `3,60E+10` y valida. Verás un error. Vuelve a importar los códigos de barras del archivo original como texto. [Prueba tu hoja de cálculo](https://neurokai.github.io/music-catalog-toolkit/roundtrip.html#es) con datos sintéticos.
 
 [Instala sin activar el entorno virtual](independent-verification.md#install-without-activation) con Python 3.9 o posterior. Guarda el ejemplo de dos pistas y ejecuta los tres comandos de tu sistema. El resultado debe ser `[]` y el código de salida 0.
+
+Si pip muestra [`externally-managed-environment`](independent-verification.md#if-pip-reports-an-externally-managed-environment), usa el ejecutable de Python dentro de `.venv` para instalar.
 
 Pulsa **Descargar validador sin conexión** y abre el archivo HTML sin internet. La página guardada solo incluye los ejemplos ficticios. El informe JSON se mantiene en inglés.
 

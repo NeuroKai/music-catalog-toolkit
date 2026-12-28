@@ -32,6 +32,18 @@ py -m venv .venv
 
 Expect `[]` and exit code 0. For each test below, rerun only the last line of your block from the same folder. If the shell cannot find the command, check that you kept the path starting with `.venv` or `.\.venv`.
 
+## If pip reports an externally managed environment
+
+`externally-managed-environment` means the package installer is targeting a Python
+installation managed by your operating system or package manager. Run the
+[isolated installation commands above](#install-without-activation) from the sample
+folder. Use the full `.venv/bin/python` path for the install step on Linux or macOS.
+
+If `python3 -m venv .venv` fails because `ensurepip` is unavailable, follow your
+distribution's instructions for adding virtual environment support to that Python.
+You can also [validate the same sample in your browser](https://neurokai.github.io/music-catalog-toolkit/?example=clean#en)
+and expect zero findings.
+
 ## Check the result
 
 Starting with the original sample each time, make one edit in a text editor, save as UTF-8 and rerun the check.
