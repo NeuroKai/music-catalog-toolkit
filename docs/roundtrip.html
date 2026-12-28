@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Does your spreadsheet keep leading zeros? | Music Catalog Toolkit</title>
-<meta name="description" content="Test whether a spreadsheet preserves UPC, EAN and release ID text. Use a fictional two-track CSV and compare the exported copy locally.">
+<meta name="description" content="Test whether a spreadsheet preserves leading zeros and accented titles. Use a fictional two-track CSV and compare the exported copy locally.">
 <link rel="canonical" href="https://neurokai.github.io/music-catalog-toolkit/roundtrip.html">
 <style>
 *{box-sizing:border-box}
@@ -56,9 +56,9 @@ footer{border-top:1px solid #797979;margin:32px 0;padding:20px 0}
 </main>
 <script>
 "use strict";
-const sample = "isrc,release_id,barcode\r\nZZAAA2600001,0007,097555123452\r\nZZAAA2600002,0008,0123456789012\r\n";
+const sample = "isrc,release_id,barcode,title\r\nZZAAA2600001,0007,097555123452,Brisa de São Telmo\r\nZZAAA2600002,0008,0123456789012,Тихий маяк\r\n";
 const original = sample.trim().split("\r\n").map(row => row.split(","));
-const fields = [[1,2],[2,2],[1,1],[2,1]];
+const fields = [[1,2],[2,2],[1,1],[2,1],[1,3],[2,3]];
 // This compares only our two fixed records. No sample field contains an embedded separator or quote.
 function compare(text) {
   const lines = text.replace(/^\uFEFF/, "").replace(/\r\n?/g, "\n").replace(/\n$/, "").split("\n");
@@ -66,13 +66,16 @@ function compare(text) {
   const sep = lines[0].match(/[,;\t]/);
   if (!sep) return null;
   const data = lines.map(line => line.split(sep[0]).map(cell => cell.replace(/^"([^"]*)"$/, "$1")));
-  if (data.some((row,i) => row.length !== 3 || row[0] !== original[i][0]) ||
+  const columns = data[0].length;
+  // The earlier downloadable sample ended at the barcode column.
+  if (![3, 4].includes(columns) ||
+      data.some((row,i) => row.length !== columns || row[0] !== original[i][0]) ||
       data[0].some((value,i) => value !== original[0][i])) return null;
-  return fields.map(([r,c]) => {
+  return fields.filter(([,c]) => c < columns).map(([r,c]) => {
     const before = original[r][c], after = data[r][c];
     if (before === after) return "same";
     const removed = before.length - after.length;
-    return after && removed > 0 && before === "0".repeat(removed) + after ? "lost" : "changed";
+    return c !== 3 && after && removed > 0 && before === "0".repeat(removed) + after ? "lost" : "changed";
   });
 }
 // Some spreadsheets save Unicode Text as tab-separated UTF-16.
@@ -95,7 +98,9 @@ const copy = {
     intro:"Download the two fictional tracks. Open the CSV in your spreadsheet, export a new text copy (UTF-8 or UTF-16 with BOM) without editing or sorting, then select that copy here. Use only the sample. It stays in your browser.",
     download:"1. Get sample CSV", choose:"2. Check copy", demo:"Simulate lost zeros",
     column:"Row / field", expected:"Original", result:"Result", same:"Preserved", lost:"Zero lost", changed:"Changed",
-    idle:"Original values", preview:"Simulation only", ok:"All six sample values match.", diff:"Some identifiers changed.",
+    idle:"Original values", preview:"Simulation only", ok:"The titles and identifiers match.", diff:"Some sample values changed.",
+    legacyOk:"The identifiers match.", legacy:"Download the current sample to check titles.",
+    titleChanged:"If a title has unexpected characters, import the original as UTF-8, export again and compare.",
     invalid:"Use the two original rows in order, including the header. Export as UTF-8 with commas, semicolons or tabs.",
     unicode:"This copy uses UTF-16. Open it directly in the browser validator. For the CLI, export as UTF-8.",
     why:"Removing the first zero from 0123456789012 leaves a valid 12-digit barcode. A check digit alone cannot tell you whether the text changed.",
@@ -107,7 +112,9 @@ const copy = {
     intro:"Baixe as duas faixas fictícias. Abra o CSV na planilha e exporte outra cópia em texto (UTF-8 ou UTF-16 com BOM) sem editar ou ordenar as linhas. Selecione a cópia aqui. Use apenas o exemplo. O arquivo fica no navegador.",
     download:"1. Baixar CSV", choose:"2. Conferir cópia", demo:"Simular perda de zeros",
     column:"Linha / campo", expected:"Original", result:"Resultado", same:"Preservado", lost:"Perdeu zero", changed:"Alterado",
-    idle:"Valores originais", preview:"Simulação", ok:"Os seis valores do exemplo foram preservados.", diff:"Alguns identificadores mudaram.",
+    idle:"Valores originais", preview:"Simulação", ok:"Os títulos e identificadores foram preservados.", diff:"Alguns valores do exemplo mudaram.",
+    legacyOk:"Os identificadores foram preservados.", legacy:"Baixe o exemplo atual para conferir os títulos.",
+    titleChanged:"Se um título tiver caracteres inesperados, importe o original como UTF-8, exporte de novo e compare.",
     invalid:"Mantenha o cabeçalho e as duas linhas na ordem original. Exporte em UTF-8 com vírgula, ponto e vírgula ou tabulação.",
     unicode:"Esta cópia está em UTF-16. Abra o arquivo diretamente no validador do navegador. Para a linha de comando, exporte em UTF-8.",
     why:"Ao retirar o primeiro zero de 0123456789012, sobra um código válido de 12 dígitos. O dígito verificador sozinho não revela que o texto mudou.",
@@ -119,7 +126,9 @@ const copy = {
     intro:"Descarga las dos pistas ficticias. Abre el CSV en tu hoja de cálculo y exporta otra copia de texto (UTF-8 o UTF-16 con BOM) sin editar ni ordenar las filas. Selecciona la copia aquí. Usa solo el ejemplo. El archivo se queda en el navegador.",
     download:"1. Descargar CSV", choose:"2. Revisar copia", demo:"Simular pérdida de ceros",
     column:"Fila / campo", expected:"Original", result:"Resultado", same:"Conservado", lost:"Perdió cero", changed:"Modificado",
-    idle:"Valores originales", preview:"Simulación", ok:"Se conservaron los seis valores del ejemplo.", diff:"Algunos identificadores cambiaron.",
+    idle:"Valores originales", preview:"Simulación", ok:"Los títulos e identificadores se conservaron.", diff:"Algunos valores del ejemplo cambiaron.",
+    legacyOk:"Los identificadores se conservaron.", legacy:"Descarga el ejemplo actual para revisar los títulos.",
+    titleChanged:"Si un título tiene caracteres inesperados, importa el original como UTF-8, vuelve a exportar y compara.",
     invalid:"Conserva el encabezado y las dos filas en el orden original. Exporta en UTF-8 con comas, punto y coma o tabulaciones.",
     unicode:"Esta copia está en UTF-16. Ábrela directamente en el validador del navegador. Para la línea de comandos, exporta en UTF-8.",
     why:"Al quitar el primer cero de 0123456789012 queda un código válido de 12 dígitos. El dígito de control por sí solo no revela que el texto cambió.",
@@ -143,9 +152,13 @@ function render() {
   for (const id of ["title","intro","download","choose","demo","column","expected","result","why","fix","validator","report"])
     get(id).textContent = labels[id];
   get("validator").href = "./#" + lang;
-  get("summary").textContent = labels[state] + (isUtf16 ? " " + labels.unicode : "");
+  const legacy = findings?.length === 4;
+  const titleChanged = findings?.slice(4).includes("changed");
+  const summary = [legacy && state === "ok" ? labels.legacyOk : labels[state], legacy && labels.legacy,
+    titleChanged && labels.titleChanged, isUtf16 && labels.unicode];
+  get("summary").textContent = summary.filter(Boolean).join(" ");
   get("rows").replaceChildren();
-  fields.forEach(([r,c],i) => {
+  fields.slice(0, findings?.length ?? fields.length).forEach(([r,c],i) => {
     const tr = get("rows").insertRow();
     tr.insertCell().textContent = (r+1) + " / " + original[0][c];
     tr.insertCell().textContent = original[r][c];
