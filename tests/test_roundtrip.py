@@ -25,7 +25,8 @@ class SpreadsheetTests(unittest.TestCase):
         self.assertIn("0123456789012", sample)
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "sample.csv"
-            for data in (sample, sample.replace("0123456789012", "123456789012")):
+            for data in (sample, sample.replace("0123456789012", "123456789012"),
+                         sample.replace("São", "SÃ£o")):
                 path.write_bytes(data.encode())
                 self.assertEqual(check(path), [])
 
@@ -34,7 +35,7 @@ class SpreadsheetTests(unittest.TestCase):
         logic = PAGE.split("<script>", 1)[1].split("const copy =", 1)[0]
         assertions = r"""
 const assert = require('node:assert/strict');
-const ok = Array(4).fill("same");
+const ok = Array(6).fill("same");
 for (const delimiter of [",", ";", "\t"]) {
   const quoted = sample.trim().split("\r\n").map(row =>
     row.split(",").map(cell => '"' + cell + '"').join(delimiter)).join("\n");
@@ -47,19 +48,23 @@ const marked = text => Buffer.from("\ufeff" + text, "utf16le");
 for (const encode of [marked, text => marked(text).swap16()]) {
   assert.deepEqual(readCopy(encode(tsv)), {values: ok, utf16: true});
   const lost = tsv.replace("0123456789012", "123456789012");
-  assert.deepEqual(readCopy(encode(lost)).values, ["same", "lost", "same", "same"]);
+  assert.deepEqual(readCopy(encode(lost)).values, ["same", "lost", "same", "same", "same", "same"]);
   assert.throws(() => readCopy(encode(tsv).subarray(0, -1)), TypeError);
 }
-assert.equal(readCopy(Buffer.from(tsv, "utf16le")).values, null);
+assert.throws(() => readCopy(Buffer.from(tsv, "utf16le")), TypeError);
 assert.throws(() => readCopy(Uint8Array.of(255)), TypeError);
 const utf32le = Buffer.from([0xff, 0xfe, 0, 0, 0x74, 0, 0, 0]);
 assert.throws(() => readCopy(utf32le), TypeError);
 assert.throws(() => readCopy(Buffer.from(utf32le).swap32()), TypeError);
 
-assert.deepEqual(compare(sample.replace(/,0+/g, ",")), Array(4).fill("lost"));
-assert.deepEqual(compare(sample.replace("0123456789012","123456789012")), ["same","lost","same","same"]);
+assert.deepEqual(compare(sample.replace(/,0+/g, ",")), ["lost","lost","lost","lost","same","same"]);
+assert.deepEqual(compare(sample.replace("0123456789012","123456789012")), ["same","lost","same","same","same","same"]);
+assert.deepEqual(compare(sample.replace("São","SÃ£o")), ["same","same","same","same","changed","same"]);
+assert.deepEqual(compare(sample.replace("Тихий маяк","????? ????")), ["same","same","same","same","same","changed"]);
+const previous = sample.split("\r\n").map(row => row.split(",").slice(0, 3).join(",")).join("\r\n");
+assert.deepEqual(compare(previous), Array(4).fill("same"));
 for (const value of ["", "7.0", "07x", "<img>", "0007 ", "00007"])
-  assert.deepEqual(compare(sample.replace("0007",value)), ["same","same","changed","same"]);
+  assert.deepEqual(compare(sample.replace("0007",value)), ["same","same","changed","same","same","same"]);
 for (const bad of ["", sample + sample, sample.replace("isrc","track"), sample.replace("ZZAAA","QQAAA")])
   assert.equal(compare(bad), null);
 """
@@ -81,12 +86,23 @@ async function verify() {
   const changes = () => doc.querySelectorAll("[data-changed]").length;
   expect(result() === "Simulation only" && changes() === 4, "simulation");
   await load(sample);
-  expect(result() === "All six sample values match.", "original CSV");
+  expect(result() === "The titles and identifiers match.", "original CSV");
   await load(sample.replace("0123456789012","123456789012"));
-  expect(result() === "Some identifiers changed." && changes() === 1, "missing zero");
-  const unicode = new Uint8Array([255, 254, ...Array.from(sample, c => [c.charCodeAt(0), 0]).flat()]);
+  expect(result() === "Some sample values changed." && changes() === 1, "missing zero");
+  await load(sample.replace("São","SÃ£o"));
+  expect(result().includes("import the original as UTF-8") && changes() === 1, "misdecoded title");
+  expect(doc.querySelector("[data-changed]").parentElement.children[0].textContent === "2 / title", "title marker");
+  const previous = sample.split("\\r\\n").map(row => row.split(",").slice(0, 3).join(",")).join("\\r\\n");
+  await load(previous);
+  expect(result() === "The identifiers match. Download the current sample to check titles." &&
+    changes() === 0 && get("rows").rows.length === 4, "previous sample");
+  const utf16 = sample.split("").flatMap(c => {
+    const code = c.charCodeAt(0);
+    return [code & 255, code >> 8];
+  });
+  const unicode = new Uint8Array([255, 254, ...utf16]);
   await load(unicode);
-  expect(result().includes("All six sample values match."), "UTF-16 sample");
+  expect(result().includes("The titles and identifiers match."), "UTF-16 sample");
   for (const [lang, title] of [
     ["pt", "Sua planilha apagou um zero?"],
     ["es", "¿Tu hoja de cálculo borró un cero?"],
