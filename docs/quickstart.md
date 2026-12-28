@@ -36,7 +36,7 @@ UPC em notação científica? Em **Exemplo válido**, troque o primeiro `0360002
 
 [Instale sem ativar o ambiente virtual](independent-verification.md#install-without-activation) com Python 3.9 ou superior. Salve o exemplo de duas faixas e execute os três comandos do seu sistema. Espere `[]` e código de saída 0.
 
-Se o pip mostrar [`externally-managed-environment`](independent-verification.md#if-pip-reports-an-externally-managed-environment), use o executável do Python dentro de `.venv` para instalar.
+Se o pip mostrar [`externally-managed-environment`](independent-verification.md#python-gerenciado-pelo-sistema), use o executável do Python dentro de `.venv` para instalar.
 
 Clique em **Baixar validador offline** e abra o arquivo HTML sem conexão. A página salva inclui apenas os exemplos fictícios. O relatório JSON continua em inglês.
 
@@ -55,7 +55,7 @@ Empieza con un archivo con una pista por fila y columnas para el título de la p
 
 [Instala sin activar el entorno virtual](independent-verification.md#install-without-activation) con Python 3.9 o posterior. Guarda el ejemplo de dos pistas y ejecuta los tres comandos de tu sistema. El resultado debe ser `[]` y el código de salida 0.
 
-Si pip muestra [`externally-managed-environment`](independent-verification.md#if-pip-reports-an-externally-managed-environment), usa el ejecutable de Python dentro de `.venv` para instalar.
+Si pip muestra [`externally-managed-environment`](independent-verification.md#python-administrado-por-el-sistema), usa el ejecutable de Python dentro de `.venv` para instalar.
 
 Pulsa **Descargar validador sin conexión** y abre el archivo HTML sin internet. La página guardada solo incluye los ejemplos ficticios. El informe JSON se mantiene en inglés.
 

@@ -44,6 +44,26 @@ distribution's instructions for adding virtual environment support to that Pytho
 You can also [validate the same sample in your browser](https://neurokai.github.io/music-catalog-toolkit/?example=clean#en)
 and expect zero findings.
 
+### Python gerenciado pelo sistema
+
+Se o pip mostrar `externally-managed-environment`, instale com
+[os comandos do ambiente virtual](#install-without-activation). Use o Python
+da pasta `.venv` na etapa de instalação. Se o ambiente virtual falhar por
+falta de `ensurepip`, consulte a documentação da sua distribuição.
+
+Você pode [validar o mesmo exemplo no navegador em português](https://neurokai.github.io/music-catalog-toolkit/?example=clean#pt).
+Espere zero erros e zero revisões.
+
+### Python administrado por el sistema
+
+Si pip muestra `externally-managed-environment`, sigue
+[los pasos del entorno virtual](#install-without-activation). Usa el Python
+de la carpeta `.venv` para instalar. Si falla la creación del entorno por
+falta de `ensurepip`, consulta la documentación de tu distribución.
+
+También puedes [validar el mismo ejemplo en el navegador en español](https://neurokai.github.io/music-catalog-toolkit/?example=clean#es).
+El resultado debe indicar cero errores y cero revisiones.
+
 ## Check the result
 
 Starting with the original sample each time, make one edit in a text editor, save as UTF-8 and rerun the check.
