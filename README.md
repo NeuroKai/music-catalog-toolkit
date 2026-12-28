@@ -39,6 +39,8 @@ Both browser tools accept UTF-16 text with a byte order mark (BOM), including ta
 | An export with [`Track ISRC` and `Release UPC`](https://neurokai.github.io/music-catalog-toolkit/rules.html#release-upc-and-track-isrc) or `track_isrc` | [Live validator](https://neurokai.github.io/music-catalog-toolkit/) or a checkout of the current source. Use one column per field. |
 | A reproducible automation example | [Sample CSV and workflow](https://neurokai.github.io/catalog-checks/) |
 
+[Identify the package, checkout, or Action you tested](docs/independent-verification.md#record-what-you-ran) when reporting a difference.
+
 ## Tools
 
 - `isrc.py` — validate and normalize ISRC codes (ISO 3901), with or without hyphens.

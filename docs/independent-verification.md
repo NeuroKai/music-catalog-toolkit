@@ -90,7 +90,34 @@ With 0.2.1 use `isrc`. The `track_isrc` alias was added after this release.
 
 1. Open the [validator](https://neurokai.github.io/music-catalog-toolkit/) and choose **Error example**. Expect three errors and one review. **Clean example** should yield zero for both.
 2. For CLI parity, run the [tagged synthetic input](https://github.com/NeuroKai/music-catalog-toolkit/blob/v0.2.1/examples/catalog-demo.csv) and compare the JSON with [the expected report](https://github.com/NeuroKai/music-catalog-toolkit/blob/v0.2.1/examples/catalog-demo.report.json). This catalog intentionally exits 1.
-3. [Report your findings](https://github.com/NeuroKai/music-catalog-toolkit/issues/4) with the version, environment, example, expected result and observed result. Omit real catalogs, local paths, credentials and account names.
+3. [Report your findings](https://github.com/NeuroKai/music-catalog-toolkit/issues/4) with the installation source, environment, example, expected result and observed result. Omit real catalogs, local paths, credentials and account names.
+
+## Record what you ran
+
+The PyPI release and a local build from a checkout can both print `0.2.1`.
+For example, a synthetic CSV with `Track ISRC` and `Release UPC` reports
+missing columns on the published wheel and passes on the current source.
+[Try the sample](https://neurokai.github.io/music-catalog-toolkit/rules.html#release-upc-and-track-isrc).
+
+- **Installed from PyPI:** in the sample folder, run the following with the
+  same virtual environment as the checker and report the printed version.
+
+  Linux and macOS:
+
+  ```sh
+  .venv/bin/python -I -c "from importlib.metadata import version; print(version('music-catalog-toolkit'))"
+  ```
+
+  Windows:
+
+  ```powershell
+  .\.venv\Scripts\python.exe -I -c "from importlib.metadata import version; print(version('music-catalog-toolkit'))"
+  ```
+
+- **Ran or built from a checkout:** from that checkout, report the output of
+  `git rev-parse HEAD` and whether it had local changes.
+- **Used the browser or Action:** report the page URL and test date, or the
+  Action ref after `@` in the workflow. Include the synthetic example used.
 
 ## Reproduce the wheel verification
 
