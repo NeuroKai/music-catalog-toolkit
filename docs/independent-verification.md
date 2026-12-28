@@ -41,6 +41,14 @@ Starting with the original sample each time, make one edit in a text editor, sav
 | None | `[]` | 0 |
 | Change only the second track's product ID from `demo-01` to `demo-02` | One `error` for a barcode shared by different releases | 1 |
 | Change only the second ISRC from `ZZ-AAA-26-00002` to `ZZ-AAA-26-00001` | One `review` for a repeated ISRC | 0 |
+| Append `;extra` to the second track's line | One `error` with the message `Malformed CSV record 3` | 1 |
+| Append `;"extra` to the second track's line, leaving the quote open | No JSON. The CLI reports `Unable to read catalog` on standard error. | 2 |
+
+Check the exit code immediately with `echo $?` on Linux or macOS,
+`$LASTEXITCODE` in PowerShell, or `echo %ERRORLEVEL%` in cmd. An extra field
+produces a finding because the record can still be read. An unclosed quote
+prevents the checker from reading the full catalog. On exit 2, read standard
+error before retrying.
 
 If `uvx` says the executable is not provided, the checker never ran. Use the full command above. A catalog conflict also exits 1, but prints a JSON report.
 
