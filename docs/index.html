@@ -34,6 +34,8 @@ p{margin:8px 0;color:#c4c1bb;max-width:74ch}
 section{min-width:0;border-top:2px solid var(--paper);padding-top:14px}
 h2{font-size:18px;margin:0;letter-spacing:-.03em}
 small,.meta{font:12px/1.5 var(--mono);color:var(--metal)}
+#source{font:12px/1.5 var(--mono);color:var(--metal);overflow-wrap:anywhere}
+#source:empty{margin:0}
 .editor{position:relative;margin:12px 0;background:#151515;border-radius:4px}
 #marks{position:absolute;inset:1px;overflow:hidden;pointer-events:none}
 #marks span{position:absolute;left:0;right:0;background:var(--tint);border-left:4px solid currentColor}
@@ -84,9 +86,10 @@ footer{border-top:1px solid var(--line);border-bottom:0;margin-top:28px;line-hei
     <button id="demo" data-copy="5">Error example</button><button id="clean" data-copy="6">Clean example</button>
     <button id="single" data-copy="24">Single + album</button>
   </div>
+  <p id="source" role="status"></p>
   <div class="editor">
     <div id="marks" aria-hidden="true"></div>
-    <textarea id="csv" aria-describedby="hint" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" wrap="off">title,release,isrc,upc
+    <textarea id="csv" aria-describedby="hint source" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" wrap="off">title,release,isrc,upc
 Midnight Signal,Neon Rivers,USRC12600001,036000291452
 River Static,Neon Rivers,USRC12600002,036000291452
 Midnight Signal (Acoustic),Neon Rivers Deluxe,USRC12600001,5901234123457
@@ -539,6 +542,12 @@ const translations = [
   ["Validador de catálogo musical · ISRC e UPC/EAN | NeuroKai", "Validador de catálogo musical · ISRC y UPC/EAN | NeuroKai"]
 ];
 const originals = [...document.querySelectorAll("[data-copy]")].map(element => [element, element.textContent]);
+let sourceName = "";
+function showSource() {
+  byId("source").textContent = sourceName
+    ? wording("Source file: ", "Arquivo de origem: ", "Archivo de origen: ") + sourceName
+    : "";
+}
 function selectLanguage(lang) {
   locale = ["pt", "es"].includes(lang) ? lang : "en";
   document.documentElement.lang = locale === "pt" ? "pt-BR" : locale;
@@ -552,13 +561,16 @@ function selectLanguage(lang) {
   byId("guide").hash = wording("english", "português", "español");
   byId("roundtrip").hash = locale;
   output.setAttribute("aria-label", wording("Findings", "Ocorrências", "Resultados"));
+  showSource();
   if (notice) summary.textContent = wording(...notice);
   else run();
 }
 window.addEventListener("hashchange", () => selectLanguage(location.hash.slice(1)));
 byId("offline").hidden = location.protocol === "file:";
 
-function loadExample(value) {
+function loadCatalog(value, name = "") {
+  sourceName = name;
+  showSource();
   input.value = value;
   run();
 }
@@ -572,10 +584,12 @@ byId("dismiss").onclick = () => {
 };
 input.oninput = () => invalidate(["Edited. Validate to refresh the report.", "Dados editados. Valide para atualizar o relatório.", "Datos editados. Valida para actualizar el informe."]);
 byId("validate").onclick = run;
-byId("demo").onclick = () => loadExample(input.defaultValue);
-byId("clean").onclick = () => loadExample(byId("sample").content.textContent);
-byId("single").onclick = () => loadExample(byId("single-album").content.textContent);
+byId("demo").onclick = () => loadCatalog(input.defaultValue);
+byId("clean").onclick = () => loadCatalog(byId("sample").content.textContent);
+byId("single").onclick = () => loadCatalog(byId("single-album").content.textContent);
 byId("clear").onclick = () => {
+  sourceName = "";
+  showSource();
   input.value = "";
   invalidate(["Paste a catalog or choose an example.", "Cole um catálogo ou escolha um exemplo.", "Pega un catálogo o elige un ejemplo."]);
   input.focus();
@@ -600,7 +614,7 @@ byId("file").onchange = async event => {
       invalidate(tooLarge);
       return;
     }
-    loadExample(text);
+    loadCatalog(text, file.name);
   } catch {
     if (revision === pending) invalidate(["Could not read this file. Choose UTF-8 or UTF-16 with a byte order mark (BOM).", "Não foi possível abrir o arquivo. Use UTF-8 ou UTF-16 com marca de ordem de bytes (BOM).", "No se pudo abrir el archivo. Usa UTF-8 o UTF-16 con marca de orden de bytes (BOM)."]);
   }

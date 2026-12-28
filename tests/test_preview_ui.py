@@ -114,22 +114,42 @@ async function verify() {
     expect(summary() === '1 error · 0 reviews', 'Release conflict');
     get('clear').click();
     expect(!get('csv').value && get('save').disabled, 'Clear');
-    const file = new File(['isrc,upc\n' + ',\n'.repeat(80)], 'synthetic.csv');
-    await get('file').onchange({target: {files: [file]}});
+    // Keep fixture reads independent of browser file I/O under a virtual clock.
+    const loadBytes = (data, name) => get('file').onchange({target: {files: [
+      {name, size: data.byteLength, arrayBuffer: async () => data.buffer}
+    ]}});
+    const catalog = new TextEncoder().encode('isrc,upc\n' + ',\n'.repeat(80));
+    await loadBytes(catalog, 'synthetic.csv');
     expect(get('out').children.length === 100, 'Visible findings limit');
+    const source = get('source');
+    expect(source.textContent === 'Source file: synthetic.csv', 'Show loaded file name');
+    expect(source.getAttribute('role') === 'status', 'Expose file status');
+    expect(get('csv').getAttribute('aria-describedby').split(' ').includes('source'), 'Name describes the editor');
+    const second = 'outra-faixa & teste.csv';
+    await loadBytes(catalog, second);
+    expect(source.textContent === 'Source file: ' + second, 'Distinguish identical reports');
+    select('es');
+    expect(source.textContent === 'Archivo de origen: outra-faixa & teste.csv', 'Localized source in Spanish');
     let blob;
     frame.contentWindow.URL.createObjectURL = data => { blob = data; return 'about:blank'; };
     frame.contentWindow.HTMLAnchorElement.prototype.click = () => {};
     select('pt');
+    expect(source.textContent === 'Arquivo de origem: outra-faixa & teste.csv', 'Localized source in Portuguese');
     get('save').click();
-    const data = JSON.parse(await blob.text());
+    const json = await blob.text();
+    const data = JSON.parse(json);
     expect(data.length === 160 && data[0].message === 'row 2: missing UPC', 'Full English export');
+    expect(!json.includes(second), 'File name stays out of JSON');
+    await loadBytes(Uint8Array.of(255), 'unreadable.csv');
+    expect(source.textContent.endsWith(second), 'Keep old editor source when the new file fails to load');
+    get('demo').click();
+    expect(!source.textContent, 'Example removes file source');
+    await loadBytes(catalog, 'synthetic.csv');
+    get('clear').click();
+    expect(!source.textContent, 'Clear removes file source');
     select('en');
     const tsv = 'title\tisrc\tupc\nSol\tZZAAA2600001\t036000291452';
     const bytes = Uint8Array.from([255, 254, ...Array.from(tsv, c => [c.charCodeAt(0), 0]).flat()]);
-    const loadBytes = data => get('file').onchange({target: {files: [
-      {size: data.length, arrayBuffer: async () => data.buffer}
-    ]}});
     await loadBytes(bytes);
     expect(get('csv').value === tsv && summary() === '0 errors · 0 reviews', 'Unicode text');
     const utf32le = Uint8Array.from([255, 254, 0, 0, ...Array.from(tsv, c => [c.charCodeAt(0), 0, 0, 0]).flat()]);
@@ -142,8 +162,7 @@ async function verify() {
     expect(summary() === '0 errors · 0 reviews' && !get('save').disabled, 'Recover with UTF-16');
     await loadBytes(bytes.slice(0, -1));
     expect(get('save').disabled && summary().includes('UTF-16'), 'Truncated Unicode text');
-    const invalid = new File([new Uint8Array([255])], 'invalid.csv');
-    await get('file').onchange({target: {files: [invalid]}});
+    await loadBytes(Uint8Array.of(255), 'invalid.csv');
     expect(get('save').disabled && summary().includes('UTF-8'), 'Invalid encoding');
     select('es');
     expect(get('save').disabled && summary().includes('No se pudo abrir'), 'Translated read error');
