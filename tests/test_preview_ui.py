@@ -45,7 +45,7 @@ async function verify() {
       expect(get('where').textContent === line + ' 2 · 1/2', 'First match');
       expect(marks[1].offsetTop - marks[0].offsetTop === 48, 'Skip unrelated line');
       const next = get('next'), prev = get('prev');
-      next.focus();
+      expect(doc.activeElement === next, 'Focus the next match after opening a multi-line finding');
       next.click();
       expect(doc.activeElement === next, 'Keep focus at the last match');
       expect(get('where').textContent === line + ' 4 · 2/2', 'Second match');
@@ -64,6 +64,7 @@ async function verify() {
       expect(doc.activeElement === warning, 'Return focus to finding');
       get('out').firstChild.querySelector('button').click();
       expect(marks.length === 1 && marks[0].classList.contains('error'), 'Single error');
+      expect(doc.activeElement === get('dismiss'), 'Focus dismissal after opening a single-line finding');
       expect(doc.documentElement.scrollWidth <= frame.clientWidth, 'Localized overflow');
     }
     const same = 'ZZAAA2600001;036000291452';
