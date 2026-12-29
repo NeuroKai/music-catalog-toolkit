@@ -1,0 +1,11 @@
+{
+  "repository": "https://github.com/NeuroKai/music-catalog-guard",
+  "revision": "36bc3b003ccca9312794e5c68faceebf311130b2",
+  "sha256": {
+    "scripts/catalog_guard.py": "eba77536ccb668a030012114fab766b42369350249f055619dde211f65cea912",
+    "scripts/isrc.py": "dd5ec814d65a88849ce016e1ca2554f09e79b666881654873e608f6ed5571d21",
+    "scripts/upc.py": "509b4e7a678af8c97e88f2a5c3e999e1cd35e6ccde4e77d7834e6cf99cd1cf4a",
+    "examples/shared-isrc.csv": "5068f9ae6fd7e8800c19cca6a2dd189fc2bb2e8d7e007f242106efc8039d999c",
+    "examples/target.csv": "69bbdc1d2c0b58a6d303c767dcf02229c710a04e9d915484c74c9bdf9ce5d21b"
+  }
+}
