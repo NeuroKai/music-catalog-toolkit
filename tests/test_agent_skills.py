@@ -1,3 +1,4 @@
+import hashlib
 import json
 import pathlib
 import subprocess
@@ -17,6 +18,35 @@ class AgentSkillsTests(unittest.TestCase):
             self.assertEqual((ROOT/name).read_bytes(),(SKILLS/"music-catalog-toolkit"/"scripts"/name).read_bytes())
         for name in ("isrc.py","upc.py"):
             self.assertEqual((ROOT/name).read_bytes(),(SKILLS/"music-catalog-guard"/"scripts"/name).read_bytes())
+
+    def test_guard_matches_reviewed_snapshot(self):
+        manifest = json.loads((ROOT / "verification/guard.json").read_text(encoding="utf-8"))
+        self.assertEqual(set(manifest["sha256"]), {
+            "scripts/catalog_guard.py", "scripts/isrc.py", "scripts/upc.py",
+            "examples/shared-isrc.csv", "examples/target.csv",
+        })
+        for name, expected in manifest["sha256"].items():
+            with self.subTest(path=name):
+                data = (SKILLS / "music-catalog-guard" / name).read_bytes()
+                digest = hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
+                self.assertEqual(digest, expected, "Review the Guard revision in verification/guard.json")
+
+    def test_matching_album_does_not_hide_a_missing_single(self):
+        examples = SKILLS / "music-catalog-guard/examples"
+        source = (examples / "shared-isrc.csv").read_text(encoding="utf-8")
+        target = (examples / "target.csv").read_text(encoding="utf-8")
+        check = self.run_guard(source, target)
+        self.assertEqual(check.returncode, 1, check.stderr)
+        report = json.loads(check.stdout)
+        self.assertEqual(report["counts"]["unchanged_observed"], 1)
+        self.assertEqual(report["counts"]["missing_from_target"], 1)
+        missing = next(item for item in report["findings"] if item["status"] == "missing_from_target")
+        self.assertEqual(missing["source_records"], [1])
+        self.assertEqual(missing["target_records"], [])
+        self.assertEqual(missing["details"]["same_isrc_other_release_candidates"], [1])
+        restored = self.run_guard(source, source)
+        self.assertEqual(restored.returncode, 0, restored.stderr)
+        self.assertEqual(json.loads(restored.stdout)["counts"]["unchanged_observed"], 2)
 
     def run_guard(self, a, b):
         with tempfile.TemporaryDirectory() as d:

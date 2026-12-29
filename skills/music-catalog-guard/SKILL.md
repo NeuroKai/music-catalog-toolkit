@@ -14,3 +14,7 @@ Experimental snapshot auditor, Python 3.9+, no dependencies or API credentials.
 5. Review findings with authorized humans and collect independent delivery and availability evidence. Never claim stream continuity or authorize a takedown on the basis of this report. Do not perform deliveries, takedowns or upload data.
 
 Use synthetic examples in public reports. No network access. The matching key is normalized ISRC plus normalized GTIN; repeated occurrences are deliberately not guessed. The skill cannot verify ownership or platform acceptance.
+
+## Check a missing single
+
+From this skill folder, run `python3 scripts/catalog_guard.py examples/shared-isrc.csv examples/target.csv`. One recording occurs on a single and on an album. The destination has only the album. Expect exit 1, one unchanged row and a missing single. Using `examples/shared-isrc.csv` on both sides restores both rows and gives exit 0.
