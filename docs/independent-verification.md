@@ -108,9 +108,9 @@ including the shared-UPC conflict and the single-and-album review. Use the
 
 ## Record what you ran
 
-The PyPI release and a local build from a checkout can both print `0.2.1`.
+Older source builds and the published release can both print `0.2.1`. The current checkout builds as `0.3.0`. [Check the header and exit-code changes](upgrade.md).
 For example, a synthetic CSV with `Track ISRC` and `Release UPC` reports
-missing columns on the published wheel and passes on the current source.
+missing columns on the 0.2.1 wheel and passes on the current source.
 [Try the sample](https://neurokai.github.io/music-catalog-toolkit/rules.html#release-upc-and-track-isrc).
 
 - **Installed from PyPI:** in the sample folder, run the following with the

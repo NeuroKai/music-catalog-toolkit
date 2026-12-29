@@ -2,7 +2,9 @@
 
 # Music Catalog Toolkit
 
-**Open-source music metadata validator for artists, record labels and distributors.**
+**Catch barcode conflicts before a catalog migration.** Two tracks on one release can share a UPC. If the same barcode points to two releases, the checker flags an error. Run it in your browser, from Python or in CI.
+
+[Try two tracks](https://neurokai.github.io/music-catalog-toolkit/?example=clean#en) · [Compare the CSV headers that change the result](https://neurokai.github.io/music-catalog-toolkit/upgrade.html) · [See an external test and the maintainer response](https://github.com/NeuroKai/music-catalog-toolkit/issues/4#issuecomment-8177138919)
 
 [![PyPI](https://img.shields.io/pypi/v/music-catalog-toolkit)](https://pypi.org/project/music-catalog-toolkit/) [![CI](https://github.com/NeuroKai/music-catalog-toolkit/actions/workflows/tests.yml/badge.svg)](https://github.com/NeuroKai/music-catalog-toolkit/actions/workflows/tests.yml)
 
@@ -35,7 +37,8 @@ Both browser tools accept UTF-16 text with a byte order mark (BOM), including ta
 
 | Need | Use |
 | --- | --- |
-| A fixed Python package | [0.2.1](https://pypi.org/project/music-catalog-toolkit/0.2.1/) with an `isrc` column. [Verified scope and corrections](CHANGELOG.md#v021) |
+| A check that recognizes `release_title` | [Current source build (0.3.0)](#run-from-a-source-checkout) or [live validator](https://neurokai.github.io/music-catalog-toolkit/). For the older 0.2.1 pin, use `release title` with a space. |
+| A reproducible baseline | [0.2.1](https://pypi.org/project/music-catalog-toolkit/0.2.1/) with an `isrc` column. [Verified scope and corrections](CHANGELOG.md#v021) |
 | An export with [`Track ISRC` and `Release UPC`](https://neurokai.github.io/music-catalog-toolkit/rules.html#release-upc-and-track-isrc) or `track_isrc` | [Live validator](https://neurokai.github.io/music-catalog-toolkit/) or a checkout of the current source. Use one column per field. |
 | A reproducible automation example | [Sample CSV and workflow](https://neurokai.github.io/catalog-checks/) |
 
@@ -86,7 +89,7 @@ music-catalog-check --help
 
 ### Run from a source checkout
 
-From the repository root, run these scripts directly or install the current source with `python -m pip install .` in a separate virtual environment.
+From the repository root, run the scripts directly or install the current source with `python -m pip install .` in a fresh virtual environment. The source build reports 0.3.0. The commands above deliberately reproduce the 0.2.1 baseline. [Check your version and compare exit codes](https://neurokai.github.io/music-catalog-toolkit/upgrade.html).
 
 ```bash
 python3 catalog_check.py my_catalog.csv
@@ -123,12 +126,12 @@ Expect `[]` and exit 0. Change the last digit of the barcode to `3` to get one e
 
 ## Check a catalog in CI
 
-Use the [composite action](action.yml) after checkout on a Linux runner with Python 3.9+ and Bash. This example pins the reviewed v0.2.1 revision. To try it from another repository, save the [valid sample CSV](https://raw.githubusercontent.com/NeuroKai/music-catalog-toolkit/v0.2.1/examples/catalog-demo-semicolon.csv) at the path shown below. For your own file, set `catalog` to its path relative to the checked-out workspace. No package installation is required.
+Use the [composite action](action.yml) after checkout on a Linux runner with Python 3.9+ and Bash. This example pins a revision that recognizes `release_title` and includes job summaries. To try it from another repository, save the [valid sample CSV](https://raw.githubusercontent.com/NeuroKai/music-catalog-toolkit/v0.2.1/examples/catalog-demo-semicolon.csv) at the path shown below. For your own file, set `catalog` to its path relative to the checked-out workspace. No package installation is required.
 
 ```yaml
 - name: Check catalog
   id: catalog
-  uses: NeuroKai/music-catalog-toolkit@b500a0769096d6cd31ec9cc67f757ac19e32f9f3
+  uses: NeuroKai/music-catalog-toolkit@7e3f776629b8969c9df4948fdb8aae58aa46fd3b
   with:
     catalog: examples/catalog-demo-semicolon.csv
 ```
@@ -139,7 +142,7 @@ The valid sample passes with `errors=0` and `reviews=0`. Try the [sample with kn
 
 ### Read counts in the job summary
 
-The Action on `main` adds aggregate counts to the workflow run summary when the runner provides `GITHUB_STEP_SUMMARY`. The v0.2.1 pin above predates this feature. To use it, pin a reviewed commit containing [the summary code](scripts/check_action.py). No extra permissions or reporting step are needed.
+The pinned Action adds aggregate counts to the workflow run summary when the runner provides `GITHUB_STEP_SUMMARY`. [Inspect the summary code](scripts/check_action.py). No extra permissions or reporting step are needed.
 
 Try these synthetic files from this repository, one at a time. The summary omits paths, titles and identifiers.
 
@@ -153,7 +156,9 @@ An unreadable or oversized input shows **Not checked** instead of zero counts. I
 
 ## Help validate the toolkit
 
-Run the [synthetic catalog example](examples/catalog-demo.csv) using the CLI. If the results differ from your expectations, open an issue describing the input, expected output, actual output and version. Do not upload real catalog data or confidential identifiers. Independent testing and reproducible reports are welcome. See the [independent verification checklist](docs/independent-verification.md).
+[Run a two-track check](https://neurokai.github.io/music-catalog-toolkit/upgrade.html) and [report the result](https://github.com/NeuroKai/music-catalog-toolkit/issues/4), even if it matches. Include the version or commit, fictional headers, expected and observed results. If you use the checker regularly, what step does it help you decide? [See the verification checklist](docs/independent-verification.md).
+
+Use invented examples only. Omit real titles, identifiers, paths and private catalog files.
 
 ## License
 

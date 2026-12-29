@@ -1,6 +1,6 @@
 # Catalog validation rules
 
-The command and browser preview report the same ordered findings for inputs
+The command built from this source and the browser preview report the same ordered findings for inputs
 the preview can open. The browser and the CLI, bundled checker and Action on
 `main` accept UTF-8 with or without a BOM and UTF-16 with a little-endian or
 big-endian BOM. UTF-32 with a BOM is rejected as an unsupported encoding,
@@ -15,6 +15,8 @@ Neither validates rights, registration,
 distributor acceptance or whether links will carry across a migration.
 
 ## Input
+
+**Using 0.2.1?** Use `release title` with a space. That version can miss a release conflict with `release_title`. [Check your installation with two tracks](upgrade.md).
 
 Use comma, semicolon, or tab separators. Quoted fields may contain separators
 and newlines; use two double quotes for a literal double quote inside a quoted

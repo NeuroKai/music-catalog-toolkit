@@ -23,4 +23,4 @@ jobs:
           python -m venv "$RUNNER_TEMP/toolkit-wheel"
           "$RUNNER_TEMP/toolkit-wheel/bin/python" -m pip install --no-deps --no-index dist/*.whl
       - name: Test installed CLI from outside the checkout
-        run: python scripts/smoke_installed.py "$RUNNER_TEMP/toolkit-wheel/bin/music-catalog-check"
+        run: python scripts/smoke_installed.py "$RUNNER_TEMP/toolkit-wheel/bin/music-catalog-check" --check-exports

@@ -66,6 +66,20 @@ class ActionTests(unittest.TestCase):
         shutil.copy(ROOT / "examples" / "catalog-demo.csv", self.workspace / "input.csv")
         self.invoke("input.csv", 1, "errors=3\nreviews=1\n", summary=self.workspace)
 
+    def test_export_header_outcomes(self):
+        path = self.workspace / "catalog.csv"
+        for header in ("release_title", "release title"):
+            with self.subTest(header=header):
+                path.write_text(
+                    f'track title,{header},isrc,barcode\n'
+                    '"Sol, ao vivo",Luz,ZZAAA2600001,036000291452\n'
+                    'Eco,Outro,ZZAAA2600003,036000291452\n', encoding="utf-8",
+                )
+                self.invoke(path.name, 1, "errors=1\nreviews=0\n")
+        path.write_text("Track Name,Track ISRC,Release UPC\nBlue,USRC12600001,036000291452\n",
+                        encoding="utf-8")
+        self.invoke(path.name, 0, "errors=0\nreviews=0\n")
+
     def test_examples(self):
         name = "catalog export.csv"
         for file, status, expected in (

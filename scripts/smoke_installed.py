@@ -22,6 +22,28 @@ def require(condition, case):
         raise SystemExit(f"Installed CLI check failed: {case}")
 
 
+def check_exports(cli, cwd):
+    """Fail if the installed package silently loses a release conflict."""
+    path = cwd / "export.csv"
+    for header in ("release_title", "release title"):
+        path.write_text(
+            f'track title,{header},isrc,barcode\n'
+            '"Sol, ao vivo",Luz,ZZAAA2600001,036000291452\n'
+            'Eco,Outro,ZZAAA2600003,036000291452\n', encoding="utf-8",
+        )
+        result = run(cli, path, "json", cwd)
+        require(result.returncode == 1, f"{header} conflict exit code")
+        findings = json.loads(result.stdout)
+        require(len(findings) == 1 and findings[0]["severity"] == "error"
+                and "shared by different releases" in findings[0]["message"],
+                f"{header} conflict report")
+    path.write_text("Track Name,Track ISRC,Release UPC\nBlue,USRC12600001,036000291452\n",
+                    encoding="utf-8")
+    result = run(cli, path, "json", cwd)
+    require(result.returncode == 0 and json.loads(result.stdout) == [], "export aliases")
+    print("Installed CLI: release conflicts and export headers passed")
+
+
 def main():
     cli = pathlib.Path(sys.argv[1]).resolve()
     examples = pathlib.Path(__file__).resolve().parents[1] / "examples"
@@ -56,6 +78,8 @@ def main():
         require(result.returncode == 1, "literal CSV prefix exit code")
         rows = list(csv.DictReader(io.StringIO(result.stdout)))
         require(len(rows) == 1 and rows[0].get("message") == "'+Intro: missing UPC", "literal CSV prefix")
+        if "--check-exports" in sys.argv[2:]:
+            check_exports(cli, cwd)
     print("Installed CLI: clean, findings, unreadable input, and literal CSV prefix passed")
 
 
