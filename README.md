@@ -31,15 +31,15 @@ For offline use, choose **Download offline validator** on the page. The standalo
 
 Export the fictional sample through your spreadsheet, then compare the saved copy locally. One barcode still passes its check digit after losing a zero. This test checks the exact text, including the release IDs. Use only the supplied sample.
 
-Both browser tools accept UTF-16 text with a byte order mark (BOM), including tab-separated exports. Try opening the same saved sample in the [validator](https://neurokai.github.io/music-catalog-toolkit/). An unchanged sample produces zero findings. The CLI, bundled checker and Action on `main` can read the same file. For version 0.2.1, export a UTF-8 copy.
+Both browser tools accept UTF-16 text with a byte order mark (BOM), including tab-separated exports. Try opening the same saved sample in the [validator](https://neurokai.github.io/music-catalog-toolkit/). An unchanged sample produces zero findings. The 0.3.0 CLI, bundled checker and Action can read the same file. For version 0.2.1, export a UTF-8 copy.
 
 ## Which version should I use?
 
 | Need | Use |
 | --- | --- |
-| A check that recognizes `release_title` | [Current source build (0.3.0)](#run-from-a-source-checkout) or [live validator](https://neurokai.github.io/music-catalog-toolkit/). For the older 0.2.1 pin, use `release title` with a space. |
-| A reproducible baseline | [0.2.1](https://pypi.org/project/music-catalog-toolkit/0.2.1/) with an `isrc` column. [Verified scope and corrections](CHANGELOG.md#v021) |
-| An export with [`Track ISRC` and `Release UPC`](https://neurokai.github.io/music-catalog-toolkit/rules.html#release-upc-and-track-isrc) or `track_isrc` | [Live validator](https://neurokai.github.io/music-catalog-toolkit/) or a checkout of the current source. Use one column per field. |
+| A check that recognizes `release_title` | [PyPI 0.3.0](https://pypi.org/project/music-catalog-toolkit/0.3.0/) or [live validator](https://neurokai.github.io/music-catalog-toolkit/). For the older 0.2.1 pin, use `release title` with a space. |
+| Reproduce the earlier behavior | [0.2.1](https://pypi.org/project/music-catalog-toolkit/0.2.1/) with an `isrc` column. [Verified scope and corrections](CHANGELOG.md#v021) |
+| An export with [`Track ISRC` and `Release UPC`](https://neurokai.github.io/music-catalog-toolkit/rules.html#release-upc-and-track-isrc) or `track_isrc` | [Live validator](https://neurokai.github.io/music-catalog-toolkit/) or the [0.3.0 CLI](#install). Use one column per field. |
 | A reproducible automation example | [Sample CSV and workflow](https://neurokai.github.io/catalog-checks/) |
 
 [Identify the package, checkout, or Action you tested](docs/independent-verification.md#record-what-you-ran) when reporting a difference.
@@ -69,7 +69,7 @@ not confirm identifier ownership, assignment or acceptance by a distributor.
 If you have `uvx`, save the [two-track sample](https://neurokai.github.io/catalog-checks/catalog.csv) as `catalog.csv` and run this in the same folder. The first run can download the package into an isolated environment.
 
 ```sh
-uvx --from music-catalog-toolkit==0.2.1 music-catalog-check catalog.csv --format json
+uvx --from music-catalog-toolkit==0.3.0 music-catalog-check catalog.csv --format json
 ```
 
 Expect `[]` and exit 0. The package name follows `--from` because the command is named `music-catalog-check`. [Change one field to test a barcode conflict](docs/independent-verification.md#check-the-result).
@@ -81,7 +81,7 @@ For repeated checks, [create an isolated environment and check two tracks withou
 If you already activated a fresh Python 3.9+ virtual environment, use these commands.
 
 ```bash
-python -m pip install music-catalog-toolkit==0.2.1
+python -m pip install music-catalog-toolkit==0.3.0
 music-catalog-check --help
 ```
 
@@ -89,7 +89,7 @@ music-catalog-check --help
 
 ### Run from a source checkout
 
-From the repository root, run the scripts directly or install the current source with `python -m pip install .` in a fresh virtual environment. The source build reports 0.3.0. The commands above deliberately reproduce the 0.2.1 baseline. [Check your version and compare exit codes](https://neurokai.github.io/music-catalog-toolkit/upgrade.html).
+From the repository root, run the scripts directly or install the current source with `python -m pip install .` in a fresh virtual environment. Record the commit when comparing a checkout with the published package. [Check your version and compare exit codes](https://neurokai.github.io/music-catalog-toolkit/upgrade.html).
 
 ```bash
 python3 catalog_check.py my_catalog.csv
@@ -116,29 +116,29 @@ See the [validation rules and output examples](docs/rules.md) and [synthetic ben
 
 ### Pipe a CSV into the checker
 
-With a checkout of `main`, use `--stdin` to validate the output of another command without saving an intermediate CSV. From the repository root, try this synthetic example in a POSIX shell.
+With the 0.3.0 CLI installed, use `--stdin` to validate the output of another command without saving an intermediate CSV. Try this synthetic example in a POSIX shell.
 
 ```sh
-printf 'title,isrc,upc\nFirst Light,ZZAAA2600001,036000291452\n' | python3 catalog_check.py --stdin --format json
+printf 'title,isrc,upc\nFirst Light,ZZAAA2600001,036000291452\n' | music-catalog-check --stdin --format json
 ```
 
-Expect `[]` and exit 0. Change the last digit of the barcode to `3` to get one error and exit 1. The checker buffers one catalog in memory until the pipe closes. Input over 16 MiB exits 2 without a report. For larger catalogs or the published 0.2.1 package, pass a file path instead.
+Expect `[]` and exit 0. Change the last digit of the barcode to `3` to get one error and exit 1. The checker buffers one catalog in memory until the pipe closes. Input over 16 MiB exits 2 without a report. For larger catalogs or the older 0.2.1 package, pass a file path instead.
 
 ## Check a catalog in CI
 
-Use the [composite action](action.yml) after checkout on a Linux runner with Python 3.9+ and Bash. This example pins a revision that recognizes `release_title` and includes job summaries. To try it from another repository, save the [valid sample CSV](https://raw.githubusercontent.com/NeuroKai/music-catalog-toolkit/v0.2.1/examples/catalog-demo-semicolon.csv) at the path shown below. For your own file, set `catalog` to its path relative to the checked-out workspace. No package installation is required.
+Use the [composite action](action.yml) after checkout on a Linux runner with Python 3.9+ and Bash. This example pins the v0.3.0 commit, which recognizes `release_title` and includes job summaries. To try it from another repository, save the [valid sample CSV](https://raw.githubusercontent.com/NeuroKai/music-catalog-toolkit/v0.3.0/examples/catalog-demo-semicolon.csv) at the path shown below. For your own file, set `catalog` to its path relative to the checked-out workspace. No package installation is required.
 
 ```yaml
 - name: Check catalog
   id: catalog
-  uses: NeuroKai/music-catalog-toolkit@7e3f776629b8969c9df4948fdb8aae58aa46fd3b
+  uses: NeuroKai/music-catalog-toolkit@b93413706fa98d6ce31d159135d66abf6b0334be
   with:
     catalog: examples/catalog-demo-semicolon.csv
 ```
 
 The step returns `errors` and `reviews` counts. Errors fail the check. Review-only reports pass. Invalid paths, unreadable CSV and files over 16 MiB fail without counts. The checker logs aggregate counts only. Runner logs can include the configured path. Use only approved data on your runner, keep confidential exports out of public repositories and inspect detailed findings locally. See the [executable example](.github/workflows/tests.yml) for both outcomes.
 
-The valid sample passes with `errors=0` and `reviews=0`. Try the [sample with known findings](https://raw.githubusercontent.com/NeuroKai/music-catalog-toolkit/v0.2.1/examples/catalog-demo.csv) with its own path to see a failed check with `errors=3` and `reviews=1`. If a later step reads these counts even when validation fails, set `if: ${{ !cancelled() }}` on that reporting step and handle empty outputs. Keep the catalog step's failure so the job still reports errors.
+The valid sample passes with `errors=0` and `reviews=0`. Try the [sample with known findings](https://raw.githubusercontent.com/NeuroKai/music-catalog-toolkit/v0.3.0/examples/catalog-demo.csv) with its own path to see a failed check with `errors=3` and `reviews=1`. If a later step reads these counts even when validation fails, set `if: ${{ !cancelled() }}` on that reporting step and handle empty outputs. Keep the catalog step's failure so the job still reports errors.
 
 ### Read counts in the job summary
 

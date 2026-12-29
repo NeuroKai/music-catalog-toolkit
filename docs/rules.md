@@ -1,11 +1,10 @@
 # Catalog validation rules
 
 The command built from this source and the browser preview report the same ordered findings for inputs
-the preview can open. The browser and the CLI, bundled checker and Action on
-`main` accept UTF-8 with or without a BOM and UTF-16 with a little-endian or
+the preview can open. The browser and the 0.3.0 CLI, bundled checker and Action accept UTF-8 with or without a BOM and UTF-16 with a little-endian or
 big-endian BOM. UTF-32 with a BOM is rejected as an unsupported encoding,
 not interpreted as CSV. Without a BOM, decoding uses strict UTF-8. Version 0.2.1
-requires a UTF-8 copy. The browser and the checkers on `main` ignore repeated
+requires a UTF-8 copy. The browser and the 0.3.0 checkers ignore repeated
 BOMs at the very beginning of the file, before the header or a separator directive.
 If 0.2.1 reports missing columns after a spreadsheet export, try exporting a new
 UTF-8 copy with a single header row and no separator directive.
@@ -57,7 +56,7 @@ Paper Sun,036000291452,First Light,ZZAAA2600001
 Paper Sun,036000291452,Last Light,ZZAAA2600002
 ```
 
-These four headers work in the browser and the Toolkit checker on `main`.
+These four headers work in the browser and the 0.3.0 Toolkit checker.
 For 0.2.1, replace the header line in a copy with `release,upc,title,isrc`.
 Keep one column per field. For example, `UPC` and `Release UPC` together are ambiguous.
 
@@ -73,7 +72,7 @@ title;isrc;upc
 "First Light; Studio";ZZAAA2600001;036000291452
 ```
 
-The browser and the checkers on `main` use the declared separator instead
+The browser and the 0.3.0 checkers use the declared separator instead
 of guessing. The first line must contain only `sep=` followed by a comma,
 semicolon or actual tab. The prefix is case-insensitive. Double quotes around
 the whole line are optional. The header still counts as record 1. For version 0.2.1,
@@ -167,8 +166,8 @@ The same representation rule follows [the GTIN format guidance](https://support.
 [CSV example](https://raw.githubusercontent.com/NeuroKai/music-catalog-toolkit/main/examples/catalog-demo.report.csv) ·
 [Input](https://raw.githubusercontent.com/NeuroKai/music-catalog-toolkit/main/examples/catalog-demo.csv)
 
-- The current source writes redirected JSON, CSV and text reports in UTF-8.
-  Decode captured output as UTF-8. For the published 0.2.1 package in a virtual
+- The 0.3.0 CLI writes redirected JSON, CSV and text reports in UTF-8.
+  Decode captured output as UTF-8. For the older 0.2.1 package in a virtual
   environment, use `python -I -X utf8 -m catalog_check catalog.csv --format json`
   if titles trigger `UnicodeEncodeError` when saving a report.
 - JSON is an array of objects, each with `severity` (`error` or `review`) and
