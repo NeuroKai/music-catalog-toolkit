@@ -50,5 +50,5 @@ class PagesLinkTests(unittest.TestCase):
         ):
             with self.subTest(title=title):
                 self.assertIn(title, guide)
-        self.assertIn("fragment.startsWith(\\\"instalar-sem-\\\")", guide)
-        self.assertIn("fragment.startsWith(\\\"instalar-sin-\\\")", guide)
+        self.assertIn("fragment.startsWith("instalar-sem-")", guide)
+        self.assertIn("fragment.startsWith("instalar-sin-")", guide)
