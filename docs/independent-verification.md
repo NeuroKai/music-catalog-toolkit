@@ -7,7 +7,7 @@ For a one-time check, save the [two-track sample](https://neurokai.github.io/cat
 **One run with uvx**. Use `--from` to select the package separately from the executable.
 
 ```sh
-uvx --from music-catalog-toolkit==0.2.1 music-catalog-check catalog.csv --format json
+uvx --from music-catalog-toolkit==0.3.0 music-catalog-check catalog.csv --format json
 ```
 
 ## Install without activation
@@ -18,7 +18,7 @@ In a new folder containing only the [sample catalog.csv](https://neurokai.github
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install music-catalog-toolkit==0.2.1
+.venv/bin/python -m pip install music-catalog-toolkit==0.3.0
 .venv/bin/music-catalog-check catalog.csv --format json
 ```
 
@@ -26,7 +26,7 @@ python3 -m venv .venv
 
 ```powershell
 py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install music-catalog-toolkit==0.2.1
+.\.venv\Scripts\python.exe -m pip install music-catalog-toolkit==0.3.0
 .\.venv\Scripts\music-catalog-check.exe catalog.csv --format json
 ```
 
@@ -84,12 +84,12 @@ error before retrying.
 
 If `uvx` says the executable is not provided, the checker never ran. Use the full command above. A catalog conflict also exits 1, but prints a JSON report.
 
-With 0.2.1 use `isrc`. The `track_isrc` alias was added after this release.
+Use one ISRC column. The 0.3.0 checker recognizes `isrc`, `track_isrc` and `Track ISRC`. For 0.2.1 use `isrc`.
 
 ## Compare with the browser
 
 1. Open the [validator](https://neurokai.github.io/music-catalog-toolkit/) and choose **Error example**. Expect three errors and one review. **Clean example** should yield zero for both.
-2. For CLI parity, run the [tagged synthetic input](https://github.com/NeuroKai/music-catalog-toolkit/blob/v0.2.1/examples/catalog-demo.csv) and compare the JSON with [the expected report](https://github.com/NeuroKai/music-catalog-toolkit/blob/v0.2.1/examples/catalog-demo.report.json). This catalog intentionally exits 1.
+2. For CLI parity, run the [tagged synthetic input](https://github.com/NeuroKai/music-catalog-toolkit/blob/v0.3.0/examples/catalog-demo.csv) and compare the JSON with [the expected report](https://github.com/NeuroKai/music-catalog-toolkit/blob/v0.3.0/examples/catalog-demo.report.json). This catalog intentionally exits 1.
 3. [Report your findings](https://github.com/NeuroKai/music-catalog-toolkit/issues/4) with the installation source, environment, example, expected result and observed result. Omit real catalogs, local paths, credentials and account names.
 
 ## Compare the Python and JavaScript engines
@@ -108,9 +108,9 @@ including the shared-UPC conflict and the single-and-album review. Use the
 
 ## Record what you ran
 
-Older source builds and the published release can both print `0.2.1`. The current checkout builds as `0.3.0`. [Check the header and exit-code changes](upgrade.md).
+The commands above install [0.3.0 from PyPI](https://pypi.org/project/music-catalog-toolkit/0.3.0/). A local build can report the same version. Include the installation source in your report. [Check the header and exit-code changes](upgrade.md).
 For example, a synthetic CSV with `Track ISRC` and `Release UPC` reports
-missing columns on the 0.2.1 wheel and passes on the current source.
+missing columns on the 0.2.1 wheel and passes on the 0.3.0 wheel.
 [Try the sample](https://neurokai.github.io/music-catalog-toolkit/rules.html#release-upc-and-track-isrc).
 
 - **Installed from PyPI:** in the sample folder, run the following with the
@@ -145,7 +145,7 @@ Os comandos usam o ambiente `.venv` diretamente, sem executar `Activate.ps1`.
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install music-catalog-toolkit==0.2.1
+.venv/bin/python -m pip install music-catalog-toolkit==0.3.0
 .venv/bin/music-catalog-check catalog.csv --format json
 ```
 
@@ -153,7 +153,7 @@ python3 -m venv .venv
 
 ```powershell
 py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install music-catalog-toolkit==0.2.1
+.\.venv\Scripts\python.exe -m pip install music-catalog-toolkit==0.3.0
 .\.venv\Scripts\music-catalog-check.exe catalog.csv --format json
 ```
 
@@ -172,7 +172,7 @@ Los comandos usan el entorno `.venv` directamente, sin ejecutar `Activate.ps1`.
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install music-catalog-toolkit==0.2.1
+.venv/bin/python -m pip install music-catalog-toolkit==0.3.0
 .venv/bin/music-catalog-check catalog.csv --format json
 ```
 
@@ -180,7 +180,7 @@ python3 -m venv .venv
 
 ```powershell
 py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install music-catalog-toolkit==0.2.1
+.\.venv\Scripts\python.exe -m pip install music-catalog-toolkit==0.3.0
 .\.venv\Scripts\music-catalog-check.exe catalog.csv --format json
 ```
 
@@ -191,11 +191,11 @@ dos lanzamientos distintos. Espera un error y código de salida 1.
 
 ## Reproduce the wheel verification
 
-The [release workflow](https://github.com/NeuroKai/music-catalog-toolkit/actions/runs/51233144140) records the wheel digest. The [installation workflow](https://github.com/NeuroKai/music-catalog-toolkit/blob/main/.github/workflows/verify-package.yml) uses that digest and runs the installed executable outside the source tree. To reproduce it from this checkout in a separate environment:
+The [release workflow](https://github.com/NeuroKai/music-catalog-toolkit/actions/runs/52624950024) records the wheel digest. The [installation workflow](https://github.com/NeuroKai/music-catalog-toolkit/blob/main/.github/workflows/verify-package.yml) uses that digest and runs the installed executable outside the source tree. To reproduce it from this checkout in a separate environment:
 
 ```sh
 python -m pip install --no-deps --only-binary=:all: --require-hashes -r verification/release.txt
-python scripts/smoke_installed.py "$(command -v music-catalog-check)"
+python scripts/smoke_installed.py "$(command -v music-catalog-check)" --check-exports
 ```
 
 Expect exit 0 and a line beginning with `Installed CLI:` and ending in

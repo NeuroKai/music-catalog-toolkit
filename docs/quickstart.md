@@ -61,7 +61,7 @@ Pulsa **Descargar validador sin conexión** y abre el archivo HTML sin internet.
 
 ## Reproduce with the command line
 
-With [the checker installed](independent-verification.md#install-without-activation), save the three CSV files in one folder. Keep their names and run the commands below from that folder. The results apply to version 0.2.1 and the current source.
+With [the checker installed](independent-verification.md#install-without-activation), save the three CSV files in one folder. Keep their names and run the commands below from that folder. These three examples give the same results on 0.2.1 and 0.3.0. [Other export headers can change the result](upgrade.md).
 
 | Sample | Expected JSON | Exit |
 | --- | --- | --- |

@@ -1,6 +1,7 @@
 # Roadmap
 
 ## Shipped
+- [v0.3.0](https://github.com/NeuroKai/music-catalog-toolkit/releases/tag/v0.3.0) adds spreadsheet header support, UTF-16 input, standard input and stricter release conflict checks. [Check your export before upgrading](docs/upgrade.md).
 - v0.2.0 released, with context-aware catalog checks, error/review severities, a synthetic demo catalog with known errors and expected output, and a CLI with JSON and CSV report output
 - Installable Python package on PyPI: `pip install music-catalog-toolkit`
 - Project homepage and browser demo at https://neurokai.github.io/music-catalog-toolkit/
