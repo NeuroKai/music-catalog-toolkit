@@ -1,6 +1,18 @@
 # Changelog
 
-## Unreleased
+## 0.3.0
+
+**Upgrade note for automated checks.** A barcode shared across different
+`release_title` values now fails the check (exit 1) when no release ID is
+present. The same CSV could produce only a review (exit 0) in 0.2.1.
+Use a single title column and a complete release ID when available.
+Thanks to [purna-dev](https://github.com/NeuroKai/music-catalog-toolkit/pull/22)
+for the fix. [Compare both versions](docs/upgrade.md).
+
+The Python package contains the CLI, identifier helpers and split calculator.
+Browser, Action and skill changes below ship in the repository.
+
+- The bundled migration checker now reads repeated UTF-8 byte order marks before quoted CSV headers. Thanks to [willren5](https://github.com/NeuroKai/music-catalog-guard/pull/5) for the upstream fix.
 
 - The CLI and bundled checker accept one catalog of up to 16 MiB from standard input with `--stdin`.
 

@@ -24,6 +24,24 @@ class AgentSkillsTests(unittest.TestCase):
             p.write_text(a,encoding="utf-8"); q.write_text(b,encoding="utf-8")
             return subprocess.run([sys.executable,str(SKILLS/"music-catalog-guard/scripts/catalog_guard.py"),str(p),str(q)],capture_output=True,text=True)
 
+    def test_guard_repeated_bom_before_quoted_header(self):
+        reference = HEADER + A
+        quoted = reference.replace("isrc,", '"isrc",', 1)
+        baseline = self.run_guard(reference, reference)
+        self.assertEqual(baseline.returncode, 0, baseline.stderr)
+        for delimiter in (",", ";", "\t"):
+            source = "\ufeff" * 2 + quoted.replace(",", delimiter)
+            target = "\ufeff" + quoted.replace(",", delimiter)
+            for left, right in ((source, target), (target, source)):
+                with self.subTest(delimiter=delimiter, repeated_first=left == source):
+                    result = self.run_guard(left, right)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(json.loads(result.stdout), json.loads(baseline.stdout))
+        edited = quoted.replace("Track A", "Track\ufeff A")
+        result = self.run_guard("\ufeff\ufeff" + quoted, edited)
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["counts"]["metadata_review"], 1)
+
     def test_same(self):
         p=self.run_guard(HEADER+A+B,HEADER+A+B)
         self.assertEqual(p.returncode,0,p.stderr)

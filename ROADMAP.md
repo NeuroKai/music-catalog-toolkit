@@ -13,6 +13,8 @@
 - Experimental migration comparison and optional local MCP adapter
 
 ## Next
+- Keep release checks aligned across the installed wheel, browser and CI using the [two-release comparison](docs/upgrade.md).
+- Collect synthetic examples of catalog exports that do not map cleanly to current fields. [Share a result](https://github.com/NeuroKai/music-catalog-toolkit/issues/4).
 - Required-field and missing-metadata rules, configurable rule sets
 
 ## Later
