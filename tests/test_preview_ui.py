@@ -31,6 +31,9 @@ async function verify() {
       ['en', 'Clean example', '3 errors · 1 review', 'invalid UPC', 'Music Catalog Validator · ISRC and UPC/EAN checker'],
     ]) {
       select(lang);
+      const install = {pt: 'instalar-sem-ativar-o-ambiente-virtual',
+                       es: 'instalar-sin-activar-el-entorno-virtual', en: 'install-without-activation'};
+      expect(get('install').hash === '#' + install[lang], 'Installation guide language ' + lang);
       expect(doc.title === title + ' | NeuroKai', 'Validator tab title ' + lang);
       expect(get('clean').textContent === name, 'Translated sample button');
       expect(get('csv').value === original, 'Catalog changed on language selection');

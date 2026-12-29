@@ -130,7 +130,7 @@ First Light,album-02,ZZAAA2600001,5901234123457</template>
 <p><small data-copy="17">Checks cover format and consistency. They cannot verify ownership, registration or delivery.</small></p>
 <div class="extra">
   <a id="guide" href="https://github.com/NeuroKai/music-catalog-toolkit/blob/main/docs/quickstart.md#english" data-copy="21">Quick guide</a>
-  <a href="https://neurokai.github.io/music-catalog-toolkit/independent-verification.html#install-without-activation" data-copy="28">Install and test the Python CLI</a>
+  <a id="install" href="https://neurokai.github.io/music-catalog-toolkit/independent-verification.html#install-without-activation" data-copy="28">Install and test the Python CLI</a>
   <a id="offline" href="./index.html" download="music-catalog-validator.html" data-copy="22">Download offline validator</a>
   <a href="https://neurokai.github.io/catalog-checks/catalog.csv" data-copy="23">Sample CSV</a>
 </div>
@@ -562,6 +562,8 @@ function selectLanguage(lang) {
     else anchor.removeAttribute("aria-current");
   }
   byId("guide").hash = wording("english", "português", "español");
+  byId("install").hash = wording("install-without-activation",
+    "instalar-sem-ativar-o-ambiente-virtual", "instalar-sin-activar-el-entorno-virtual");
   byId("roundtrip").hash = locale;
   output.setAttribute("aria-label", wording("Findings", "Ocorrências", "Resultados"));
   showSource();

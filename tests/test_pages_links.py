@@ -23,3 +23,20 @@ class PagesLinkTests(unittest.TestCase):
                         if link.startswith(prefix):
                             path = urlsplit(link[len(prefix):]).path
                             self.assertTrue((ROOT / path).is_file())
+
+    def test_localized_install_commands(self):
+        guide = (ROOT / "docs/independent-verification.md").read_text(encoding="utf-8")
+        quickstart = (ROOT / "docs/quickstart.md").read_text(encoding="utf-8")
+        sections = dict(re.findall(r"^## (.+?)\n(.*?)(?=^## |\Z)", guide, re.M | re.S))
+
+        def commands(heading):
+            return re.findall(r"```(?:sh|powershell)\n(.*?)```", sections[heading], re.S)
+
+        original = commands("Install without activation")
+        self.assertEqual(len(original), 2)
+        for heading in ("Instalar sem ativar o ambiente virtual", "Instalar sin activar el entorno virtual"):
+            with self.subTest(heading=heading):
+                self.assertEqual(commands(heading), original)
+                fragment = "#" + heading.lower().replace(" ", "-")
+                self.assertIn("independent-verification.md" + fragment, quickstart)
+                self.assertIn("](" + fragment + ")", guide)
