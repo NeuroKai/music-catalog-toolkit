@@ -209,3 +209,23 @@ python -O scripts/smoke_installed.py /usr/bin/false
 
 Expect exit 1 and `Installed CLI check failed: clean catalog`. This command
 deliberately substitutes a failing executable for the installed checker.
+
+<script>
+(() => {
+  const titles = {
+    en: "Verify the published catalog checker | music-catalog-toolkit",
+    pt: "Verificar o validador publicado | music-catalog-toolkit",
+    es: "Verificar el validador publicado | music-catalog-toolkit"
+  };
+  function languageForFragment(fragment) {
+    if (fragment.startsWith("instalar-sem-") || fragment === "python-gerenciado-pelo-sistema") return "pt";
+    if (fragment.startsWith("instalar-sin-") || fragment === "python-administrado-pelo-sistema") return "es";
+    return "en";
+  }
+  function updateTitle() {
+    document.title = titles[languageForFragment(location.hash.slice(1))];
+  }
+  window.addEventListener("hashchange", updateTitle);
+  updateTitle();
+})();
+</script>
