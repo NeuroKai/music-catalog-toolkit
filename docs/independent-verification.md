@@ -217,13 +217,21 @@ deliberately substitutes a failing executable for the installed checker.
     pt: "Verificar o validador publicado | music-catalog-toolkit",
     es: "Verificar el validador publicado | music-catalog-toolkit"
   };
+  const headings = {
+    en: "Verify the published catalog checker",
+    pt: "Verificar o validador publicado",
+    es: "Verificar el validador publicado"
+  };
   function languageForFragment(fragment) {
     if (fragment.startsWith("instalar-sem-") || fragment === "python-gerenciado-pelo-sistema") return "pt";
     if (fragment.startsWith("instalar-sin-") || fragment === "python-administrado-pelo-sistema") return "es";
     return "en";
   }
   function updateTitle() {
-    document.title = titles[languageForFragment(location.hash.slice(1))];
+    const language = languageForFragment(location.hash.slice(1));
+    document.title = titles[language];
+    const heading = document.querySelector("h1");
+    if (heading) heading.textContent = headings[language];
   }
   window.addEventListener("hashchange", updateTitle);
   updateTitle();
