@@ -92,6 +92,20 @@ With 0.2.1 use `isrc`. The `track_isrc` alias was added after this release.
 2. For CLI parity, run the [tagged synthetic input](https://github.com/NeuroKai/music-catalog-toolkit/blob/v0.2.1/examples/catalog-demo.csv) and compare the JSON with [the expected report](https://github.com/NeuroKai/music-catalog-toolkit/blob/v0.2.1/examples/catalog-demo.report.json). This catalog intentionally exits 1.
 3. [Report your findings](https://github.com/NeuroKai/music-catalog-toolkit/issues/4) with the installation source, environment, example, expected result and observed result. Omit real catalogs, local paths, credentials and account names.
 
+## Compare the Python and JavaScript engines
+
+From the repository root, with Python 3.9 or later and Node.js on your path, run:
+
+```sh
+node --version
+python3 -m unittest discover -s tests -p test_browser_catalog.py -k test_shipped_catalogs_and_aliases -k test_single_and_album
+```
+
+Expect two tests to pass with zero skips. These tests compare the CLI JSON and
+the validator's JavaScript in Node.js using the checkout's synthetic CSVs,
+including the shared-UPC conflict and the single-and-album review. Use the
+[browser steps above](#compare-with-the-browser) to test the live page.
+
 ## Record what you ran
 
 The PyPI release and a local build from a checkout can both print `0.2.1`.
@@ -116,6 +130,8 @@ missing columns on the published wheel and passes on the current source.
 
 - **Ran or built from a checkout:** from that checkout, report the output of
   `git rev-parse HEAD` and whether it had local changes.
+- **Compared the engines in Node.js:** include the Node.js version, the
+  checkout commit and the tests that ran.
 - **Used the browser or Action:** report the page URL and test date, or the
   Action ref after `@` in the workflow. Include the synthetic example used.
 
