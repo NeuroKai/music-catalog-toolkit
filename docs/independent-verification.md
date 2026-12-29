@@ -47,7 +47,7 @@ and expect zero findings.
 ### Python gerenciado pelo sistema
 
 Se o pip mostrar `externally-managed-environment`, instale com
-[os comandos do ambiente virtual](#install-without-activation). Use o Python
+[os comandos do ambiente virtual](#instalar-sem-ativar-o-ambiente-virtual). Use o Python
 da pasta `.venv` na etapa de instalação. Se o ambiente virtual falhar por
 falta de `ensurepip`, consulte a documentação da sua distribuição.
 
@@ -57,7 +57,7 @@ Espere zero erros e zero revisões.
 ### Python administrado por el sistema
 
 Si pip muestra `externally-managed-environment`, sigue
-[los pasos del entorno virtual](#install-without-activation). Usa el Python
+[los pasos del entorno virtual](#instalar-sin-activar-el-entorno-virtual). Usa el Python
 de la carpeta `.venv` para instalar. Si falla la creación del entorno por
 falta de `ensurepip`, consulta la documentación de tu distribución.
 
@@ -134,6 +134,60 @@ missing columns on the published wheel and passes on the current source.
   checkout commit and the tests that ran.
 - **Used the browser or Action:** report the page URL and test date, or the
   Action ref after `@` in the workflow. Include the synthetic example used.
+
+## Instalar sem ativar o ambiente virtual
+
+Salve o [exemplo de duas faixas](https://neurokai.github.io/catalog-checks/catalog.csv) como `catalog.csv` em uma pasta vazia.
+Abra o terminal nessa pasta. Com Python 3.9 ou superior, execute apenas o bloco do seu sistema.
+Os comandos usam o ambiente `.venv` diretamente, sem executar `Activate.ps1`.
+
+**Linux e macOS**
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install music-catalog-toolkit==0.2.1
+.venv/bin/music-catalog-check catalog.csv --format json
+```
+
+**Windows (PowerShell ou cmd)**
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install music-catalog-toolkit==0.2.1
+.\.venv\Scripts\music-catalog-check.exe catalog.csv --format json
+```
+
+O resultado esperado é `[]` (nenhum problema) e código de saída 0.
+Para testar um conflito, troque apenas o segundo `demo-01` por `demo-02`,
+salve o arquivo e repita o último comando. O mesmo UPC agora identifica
+dois lançamentos distintos. Espere um erro e código de saída 1.
+
+## Instalar sin activar el entorno virtual
+
+Guarda el [ejemplo de dos pistas](https://neurokai.github.io/catalog-checks/catalog.csv) como `catalog.csv` en una carpeta vacía.
+Abre la terminal en esa carpeta. Con Python 3.9 o posterior, ejecuta solo el bloque de tu sistema.
+Los comandos usan el entorno `.venv` directamente, sin ejecutar `Activate.ps1`.
+
+**Linux y macOS**
+
+```sh
+python3 -m venv .venv
+.venv/bin/python -m pip install music-catalog-toolkit==0.2.1
+.venv/bin/music-catalog-check catalog.csv --format json
+```
+
+**Windows (PowerShell o cmd)**
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install music-catalog-toolkit==0.2.1
+.\.venv\Scripts\music-catalog-check.exe catalog.csv --format json
+```
+
+El resultado esperado es `[]` (sin incidencias) y código de salida 0.
+Para probar un conflicto, cambia solo el segundo `demo-01` por `demo-02`,
+guarda el archivo y repite el último comando. El mismo UPC ahora identifica
+dos lanzamientos distintos. Espera un error y código de salida 1.
 
 ## Reproduce the wheel verification
 

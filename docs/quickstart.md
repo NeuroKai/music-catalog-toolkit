@@ -34,7 +34,7 @@ O arquivo tem `title` (lançamento) e `track_title` (faixa)? Faça uma cópia, c
 
 UPC em notação científica? Em **Exemplo válido**, troque o primeiro `036000291452` por `3,60E+10` e valide. Espere um erro. Reimporte os códigos de barras do arquivo original como texto. [Teste sua planilha](https://neurokai.github.io/music-catalog-toolkit/roundtrip.html#pt) com dados sintéticos.
 
-[Instale sem ativar o ambiente virtual](independent-verification.md#install-without-activation) com Python 3.9 ou superior. Salve o exemplo de duas faixas e execute os três comandos do seu sistema. Espere `[]` e código de saída 0.
+[Instale sem ativar o ambiente virtual](independent-verification.md#instalar-sem-ativar-o-ambiente-virtual) com Python 3.9 ou superior. Salve o exemplo de duas faixas e execute os três comandos do seu sistema. Espere `[]` e código de saída 0.
 
 Se o pip mostrar [`externally-managed-environment`](independent-verification.md#python-gerenciado-pelo-sistema), use o executável do Python dentro de `.venv` para instalar.
 
@@ -53,7 +53,7 @@ Empieza con un archivo con una pista por fila y columnas para el título de la p
 
 ¿UPC en notación científica? En **Ejemplo válido**, cambia el primer `036000291452` por `3,60E+10` y valida. Verás un error. Vuelve a importar los códigos de barras del archivo original como texto. [Prueba tu hoja de cálculo](https://neurokai.github.io/music-catalog-toolkit/roundtrip.html#es) con datos sintéticos.
 
-[Instala sin activar el entorno virtual](independent-verification.md#install-without-activation) con Python 3.9 o posterior. Guarda el ejemplo de dos pistas y ejecuta los tres comandos de tu sistema. El resultado debe ser `[]` y el código de salida 0.
+[Instala sin activar el entorno virtual](independent-verification.md#instalar-sin-activar-el-entorno-virtual) con Python 3.9 o posterior. Guarda el ejemplo de dos pistas y ejecuta los tres comandos de tu sistema. El resultado debe ser `[]` y el código de salida 0.
 
 Si pip muestra [`externally-managed-environment`](independent-verification.md#python-administrado-por-el-sistema), usa el ejecutable de Python dentro de `.venv` para instalar.
 
