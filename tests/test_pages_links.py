@@ -40,3 +40,15 @@ class PagesLinkTests(unittest.TestCase):
                 fragment = "#" + heading.lower().replace(" ", "-")
                 self.assertIn("independent-verification.md" + fragment, quickstart)
                 self.assertIn("](" + fragment + ")", guide)
+
+    def test_localized_guide_titles(self):
+        guide = (ROOT / "docs/independent-verification.md").read_text(encoding="utf-8")
+        for title in (
+            "Verify the published catalog checker | music-catalog-toolkit",
+            "Verificar o validador publicado | music-catalog-toolkit",
+            "Verificar el validador publicado | music-catalog-toolkit",
+        ):
+            with self.subTest(title=title):
+                self.assertIn(title, guide)
+        self.assertIn("fragment.startsWith(\\\"instalar-sem-\\\")", guide)
+        self.assertIn("fragment.startsWith(\\\"instalar-sin-\\\")", guide)
