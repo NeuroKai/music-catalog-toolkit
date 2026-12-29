@@ -52,3 +52,5 @@ class PagesLinkTests(unittest.TestCase):
                 self.assertIn(title, guide)
         self.assertIn('fragment.startsWith("instalar-sem-")', guide)
         self.assertIn('fragment.startsWith("instalar-sin-")', guide)
+        self.assertIn('document.querySelector("h1")', guide)
+        self.assertIn('const headings = {', guide)
