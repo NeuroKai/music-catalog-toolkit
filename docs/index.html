@@ -455,6 +455,7 @@ function locate(button, lines, ends, severity) {
   input.scrollLeft = 0;
   visit(0);
   input.parentElement.scrollIntoView({block: "center"});
+  byId(lines.length > 1 ? "next" : "dismiss").focus();
 }
 
 function invalidate(message = null) {
@@ -581,8 +582,9 @@ new ResizeObserver(drawMarks).observe(input);
 byId("prev").onclick = () => moveMatch(-1);
 byId("next").onclick = () => moveMatch(1);
 byId("dismiss").onclick = () => {
-  selection.button.focus();
+  const button = selection.button;
   clearMarks();
+  button.focus();
 };
 input.oninput = () => invalidate(["Edited. Validate to refresh the report.", "Dados editados. Valide para atualizar o relatório.", "Datos editados. Valida para actualizar el informe."]);
 byId("validate").onclick = run;
